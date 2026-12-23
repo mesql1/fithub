@@ -31,3 +31,9 @@
 - Autorização permanente de commit e push registrada em AGENTS.md. Destino público mesql1/fithub, branch main, identidade local do GitHub com e-mail noreply. Incluir a T01 e a documentação no primeiro envio.
 - Para confirmar a sincronização após cada envio, comparar git rev-parse HEAD e git ls-remote origin refs/heads/main. A próxima tarefa funcional continua sendo T02.
 - Autoria permanente solicitada pelo titular e configurada como mesql1. Ruff, mypy e os dois testes passaram novamente. Git local sem autenticação HTTPS de escrita. A integração GitHub criou o primeiro commit remoto de CI (53e4376) como mesql1. Para os demais arquivos, usar a mesma conta e verificar a igualdade das árvores Git.
+
+### 23/12/2026 · Git local autenticado
+
+- A main local e a remota foram sincronizadas em 0dd4fdd. A CI desse commit passou. O histórico local original foi preservado em t01-local.
+- Git for Windows 2.56.1.windows.2 instalado via WinGet. Git Credential Manager 3.1.0 autenticado como mesql1. A preferência de conta está configurada apenas neste repositório.
+- Verificados git --version, git credential-manager github list e git push --dry-run origin main sem interação. O Git local já pode ser usado para os próximos envios. Nenhuma mudança na aplicação ou nas migrações. Próxima etapa T02.
