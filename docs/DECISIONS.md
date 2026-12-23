@@ -1,0 +1,53 @@
+# FitHub — Registro de decisões arquiteturais (ADR)
+Versão 0.1 | 2026-12-23
+Status: baseline proposta. A aprovação do planejamento permite preparar o projeto; decisões pendentes/com impacto externo exigem validação antes de implementação correspondente. Novos ADRs devem registrar contexto, decisão, alternativas, consequências e status, sem apagar histórico.
+
+| ID | Decisão | Alternativas e motivos | Status / validação |
+|---|---|---|---|
+| ADR-001 | Python/FastAPI, PostgreSQL, Next.js e Expo, monólito modular | Microserviços e BaaS de domínio aumentariam complexidade ou divergiriam da escolha Python | Definida pelo usuário; fixar versões compatíveis |
+| ADR-002 | Monorepo pnpm + backend Python com lockfiles; contratos OpenAPI gerados | Repositórios separados e tipos copiados aumentam drift; monorepo não força código compartilhado de UI | Proposta |
+| ADR-003 | JSONB para draft/snapshot, relações e execução normalizadas | Totalmente normalizado exige replicação de várias tabelas a cada versão; totalmente JSON dificulta sessão/queries/constraints. Validar schema e referências transacionais | Proposta; rever antes das migrations |
+| ADR-004 | Versionar snapshot imutável, divulgação separada, draft execution snapshot privado | Git interno/delta/event sourcing desnecessários no MVP; snapshots ampliam storage, requerem schema_version | Proposta |
+| ADR-005 | Uma sessão ativa, mínimo uma série concluída para finalização, terminal imutável no MVP | Sessões paralelas e edição retroativa complicam sincronização e métricas | Proposta em BUSINESS_RULES |
+| ADR-006 | Offline limitado à sessão já iniciada, SQLite/IndexedDB e outbox transacional; revision + op_id | Cache volátil perde dados; last-write-wins perde alterações; CRDT/merge não justificado | Proposta; testes AT-04/08/09 essenciais |
+| ADR-007 | Auth gerenciada com adapter, Auth0 definido; API autoriza; Next BFF e mobile bearer | Autenticação própria aumenta risco; não usar BaaS como backend de domínio | Pendente spike de fluxos, revogação, custos/configuração e SDKs |
+| ADR-008 | Storage S3-compatible privado com leitura mediada por autorização atual | URL público/assinado longo não permite revogação imediata; proxy custa banda | Proposta; escolher provedor e validar termos/licenças antes do público |
+| ADR-009 | Fork próprio privado com origem, cópia de dados permitidos e grants de mídia independentes | Fork apontando diretamente a draft/mídia privada original quebraria independência/revogação | Proposta; validar licença/atribuição e exclusão |
+| ADR-010 | Sem Redis, brokers, microsserviços ou Kubernetes iniciais; worker DB quando necessário | Infraestrutura desproporcional a MVP individual; reavaliar com métricas | Proposta |
+| ADR-011 | Dia local fixo no início, valores UTC e decimal kg, pt-BR inicial | Calcular pelo fuso atual altera histórico; float introduz arredondamentos | Proposta |
+| ADR-012 | Web para edição/descoberta, mobile para treino, ambos fluxos essenciais; Android teste inicial, iOS conforme acesso | Lançar sem verificar plataforma gera risco; não prometer iOS sem teste | Proposta; calendário e matriz de dispositivos pendentes |
+| ADR-013 | Privacidade padrão, link público só de versão divulgada, cache e mídia revogáveis, sem compartilhar registros | Publicação implícita viola expectativa e BRs; arquivos já baixados não podem ser revogados retroativamente | Proposta |
+| ADR-014 | Testes por fatias, Postgres real em integração e CI; nenhuma implementação total em único prompt | Cobertura sem testes de concorrência/sync não valida riscos | Proposta |
+| ADR-015 | Limites iniciais de mídia/texto/estruturas e metas de performance em requisitos/arquitetura | Limites evitam abuso; não são prescrição de treino nem benchmarks; medir e ajustar | Proposta |
+| ADR-016 | Exportar/excluir/moderar antes do MVP público; processo durável e política de retenção/expurgo | Cascata irrestrita destrói histórico/cópias de terceiros; ausência de processo expõe risco | Pendente definição e revisão da política antes do lançamento |
+| ADR-017 | Nome FitHub provisório, marca e design independentes | Não presumir disponibilidade de nome ou copiar interface proprietária | Pendente pesquisa e identidade |
+
+## ADR-018 · Base local e contrato operacional
+
+23/12/2026 · Aceita para T01 (RNF-014/015). O bootstrap exige `GET /health` na raiz. Reservamos `/api/v1` às rotas de domínio. A verificação do processo funciona sem serviços externos. Uma futura verificação de disponibilidade de dependências terá contrato próprio.
+
+Usamos Python 3.12, uv 0.14.0 e uv.lock. A instalação Windows usa a distribuição oficial em Python puro do mypy 2.5.0 porque o Controle de Aplicativo bloqueou a extensão compilada. A checagem inicial pode demorar mais. Ao atualizar mypy, revisar a fonte Windows em pyproject.toml e testar antes de remover a exceção. Evidência em TASKS e comandos no README.
+
+### Reconciliação da documentação v0.2
+
+- PRODUCT segue RN-37 e RN-23. Salvar versão e divulgá-la são ações distintas. Correção de sessão finalizada fica em P1.
+- Em T04, conferir a proposta de revisão do plano em DATA_MODEL e API_SPEC, independente da revisão do rascunho. Nenhuma migration na T01.
+- A atualização 0.2 prevalece sobre a menção a banco gerenciado na arquitetura. A hospedagem do banco continua aberta. O provedor de identidade é Auth0 e a integração ainda precisa de validação.
+
+## Modelo para próximo ADR
+- ID e título:
+- Data e status (proposta / aceita / rejeitada / substituída):
+- Contexto e requisitos afetados:
+- Opções consideradas:
+- Decisão e motivo:
+- Consequências e riscos:
+- Migração/reversão:
+- Evidência ou teste de validação:
+- Documentos afetados:
+
+
+
+## Atualização 0.2 · 23/12/2026
+FitHub é o nome de trabalho. Existem apps de fitness com esse nome. Validar marca, domínio e identificadores antes do lançamento. Centralizar o nome de exibição em configuração.
+Auth0 foi escolhido para autenticação. Em T02 validar clientes separados para Next.js e Expo, API com audience própria, PKCE no mobile sem segredo embutido e validação do token de acesso no FastAPI. O backend decide permissões. Manter T01 executável localmente sem credenciais.
+A preferência de hospedagem é uma VPS Hostinger para web e API com Docker Compose. Dimensionamento, banco, mídia, backups e custos serão decididos durante o desenvolvimento antes do deploy. Não contratar nem publicar automaticamente. Resolver demais escolhas conforme a tarefa e registrar no histórico.
