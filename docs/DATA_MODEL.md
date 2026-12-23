@@ -34,6 +34,8 @@ erDiagram
 Diagrama omite tabelas auxiliares para clareza. Origem pode tornar-se tombstone; referências a exercícios de catálogo em snapshots não são FK obrigatória.
 
 ## 3. Identidade e catálogo
+T02 · Migration 12ac3f2933c9 cria users e auth_identities. O vínculo guarda registration_key UUID e registration_hash do corpo normalizado para distinguir retries e conflitos. A unicidade é por (issuer, subject), sem associação automática por e-mail. O perfil inicia privado, com kg, UTC e bio vazia. Avatar e campos de auditoria do desenho abaixo continuam previstos para etapas posteriores.
+
 | Tabela | Campos principais | Invariantes |
 |---|---|---|
 | users | id PK, handle, display_name, bio?, avatar_asset_id?, status(active/deletion_requested/deactivated), profile_public, preferred_unit(kg/lb), timezone, created_at, updated_at | handle normalizado unique; e-mail e credenciais nunca em projeção pública |

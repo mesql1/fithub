@@ -1,6 +1,6 @@
 # FitHub
 
-Base local da API de planos de musculação. A T01 expõe apenas `GET /health` e a documentação automática. Não exige banco, Docker, Auth0 ou credenciais.
+API de planos de musculação. O endpoint `GET /health` e a documentação automática continuam disponíveis sem banco ou credenciais. O perfil privado exige PostgreSQL e um access token do Auth0.
 
 ## Rodar no Windows
 
@@ -53,6 +53,33 @@ uv run --locked python -m pytest -q
 O Pytest valida o esquema OpenAPI e compara os bytes com `openapi.json`. Após uma mudança intencional de contrato, atualize [API_SPEC](docs/API_SPEC.md), execute `uv run --locked python export_openapi.py`, revise a diferença e repita os testes.
 
 Versões verificadas no Windows incluem Python 3.12.16, FastAPI 0.168.4, Pydantic 2.14.4 e Uvicorn 0.58.0. Consulte `backend/uv.lock` para a resolução completa. A pasta local `.tools/` fica fora do Git.
+
+## Perfis e testes de integração
+
+O Compose da raiz inicia exclusivamente um PostgreSQL 17 descartável, limitado a loopback. O banco fica em memória e perde os dados quando o contêiner para. Use apenas para testes. Com Docker Compose e uv disponíveis em PowerShell, execute na raiz em uma sessão nova.
+
+```powershell
+$env:POSTGRES_PASSWORD = [guid]::NewGuid().ToString('N')
+docker compose up -d --wait db
+$env:DATABASE_URL = "postgresql+psycopg://postgres:$($env:POSTGRES_PASSWORD)@127.0.0.1:55432/fithub_test"
+$env:TEST_DATABASE_URL = $env:DATABASE_URL
+Set-Location backend
+uv sync --locked
+uv run --locked alembic upgrade head
+uv run --locked alembic check
+uv run --locked python -m pytest -q
+Set-Location ..
+docker compose down
+```
+
+Sem `TEST_DATABASE_URL`, Pytest pula o teste de integração. Nunca aponte essa variável para dados reais. Na CI, o banco é novo a cada execução e também passa por `alembic downgrade base` e nova aplicação. O downgrade remove as tabelas.
+
+Para usar um banco de desenvolvimento persistente, defina `DATABASE_URL` em `backend/.env` com o driver `postgresql+psycopg`, configure o [Auth0 de testes](docs/AUTH0.md) e execute em backend:
+
+```powershell
+uv run --locked --env-file .env alembic upgrade head
+uv run --locked --env-file .env uvicorn app.main:app --reload
+```
 
 ## Continuidade
 

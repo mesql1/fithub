@@ -2,7 +2,13 @@
 
 T01 implementa somente a rota operacional pública `GET /health`, sem prefixo ou credenciais. Retorna HTTP 200 e `{"status":"ok"}` quando a API responde. Não verifica dependências. A CI valida o esquema e compara a geração com `backend/openapi.json`. A revisão deste documento é manual.
 
-As rotas de domínio abaixo são propostas futuras sob o prefixo /api/v1.
+T02 implementa o perfil privado sob /api/v1. As demais rotas de domínio são propostas futuras. O OpenAPI gerado em backend/openapi.json descreve a implementação atual.
+
+### Perfil privado · T02
+
+Todas as operações usam Bearer de usuário, sem ID de titular na entrada. Respostas sem cache. POST /api/v1/me exige Idempotency-Key UUID e corpo com handle e display_name. Retorna 201 com o perfil. Repetição pela mesma identidade e chave com a entrada original retorna o perfil atual autorizado sem nova criação. Chave reutilizada com outra entrada, conta existente com outra chave ou handle ocupado retornam 409. GET antes do cadastro retorna 404. Conta desativada retorna 403. Token inválido ou ausente retorna 401. Falta de configuração ou falha de conexão aos serviços retorna 503.
+
+PATCH aceita os campos abaixo, sem null. Para limpar a bio envie string vazia. Handle normalizado para minúsculas, 3–30 caracteres ASCII de a–z, números ou sublinhado. Nome de 1–80 caracteres, bio até 500, timezone IANA e preferred_unit kg ou lb. A resposta inclui id interno e profile_public falso. Alteração da visibilidade e avatar ficam para as etapas de publicação e mídia.
 
 ## Convenções
 JSON snake_case, UUIDs, instantes UTC ISO 8601, data local YYYY-MM-DD e fuso IANA. Carga em kg como string decimal com até três casas, null para ausência. GET retorna 200, POST de criação 201, mutação com representação 200, remoção 204. Listas retornam {items,next_cursor}, cursor opaco ou null, limit padrão 20, máximo 100, ordenação estável por data decrescente e ID. Cursor vinculado aos filtros. GET privado sem cache compartilhado.
@@ -11,7 +17,8 @@ T = titular autenticado, A = autenticado, P = público conforme divulgação, M 
 ## Rotas e respostas
 | Método e caminho | Acesso | Entrada → resultado |
 |---|---|---|
-| GET /me, PATCH /me | T | handle, display_name, bio, avatar_asset_id, profile_public, timezone, preferred_unit → perfil próprio |
+| POST /me | A | handle, display_name → perfil privado |
+| GET /me, PATCH /me | T | handle, display_name, bio, timezone, preferred_unit → perfil próprio |
 | GET /profiles/{handle} | P | campos divulgados e planos públicos paginados |
 | POST /me/data-requests | T | kind export ou delete, confirmação e reautenticação → 202 com id e status |
 | GET /me/data-requests/{id} | T | status e acesso temporário mediado à exportação pronta |

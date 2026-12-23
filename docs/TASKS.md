@@ -3,7 +3,7 @@
 [ ] aberta, [~] em andamento, [x] aceita com evidência. Registrar bloqueios e trabalho parcial. Caminhos relativos à raiz. Não marcar como feito por existir especificação.
 
 - [x] T01 · Base local. Sem dependências. Criar backend FastAPI, GET /health, teste Pytest, configuração e README para Windows. Exportar OpenAPI e validar schema. CI inicial de lint e testes. Aceite em checkout limpo com HTTP 200 e {"status":"ok"}.
-- [ ] T02 · Identidade, após T01. RF-001–005. Testar adapter gerenciado, recuperação, expiração, logout e revogação. Mapear identidade interna no Postgres via Alembic. Isolar simulação local. Evidência AT-01 no perfil. Validar integração Auth0 do ADR-007.
+- [~] T02 · Identidade, após T01. RF-001–005. Testar adapter gerenciado, recuperação, expiração, logout e revogação. Mapear identidade interna no Postgres via Alembic. Isolar simulação local. Evidência AT-01 no perfil. Validar integração Auth0 do ADR-007.
 - [ ] T03 · Clientes, após T02. Criar workspace, Next.js e Expo, cliente TS gerado, autenticação, perfil, tokens visuais. Testar rotas privadas e retorno após login. RNF-009/010/014.
 - [ ] T04 · Catálogo e editor, após T03. RF-007–014. Templates, exercícios, draft e arquivo. Persistir ordem e revisão. Verificar edição concorrente e restauração privada.
 - [ ] T05 · Mídia e snapshots, após T04. RF-015,040,041,044. Upload privado, vínculos, versões sequenciais e snapshot de execução. AT-01/12. Cobrir conteúdo inválido e leitura indevida.
@@ -37,3 +37,10 @@
 - A main local e a remota foram sincronizadas em 0dd4fdd. A CI desse commit passou. O histórico local original foi preservado em t01-local.
 - Git for Windows 2.56.1.windows.2 instalado via WinGet. Git Credential Manager 3.1.0 autenticado como mesql1. A preferência de conta está configurada apenas neste repositório.
 - Verificados git --version, git credential-manager github list e git push --dry-run origin main sem interação. O Git local já pode ser usado para os próximos envios. Nenhuma mudança na aplicação ou nas migrações. Próxima etapa T02.
+
+### 23/12/2026 · T02 em andamento · backend local
+
+- RF-001–005 e AT-01 parcial. Implementados app/core/auth.py e db.py, app/modules/identity, handlers em app/main.py, Alembic 12ac3f2933c9, Compose de testes, CI, OpenAPI e tests/test_identity.py. Atualizados .env.example, pyproject, lock, README, API_SPEC, DATA_MODEL, DECISIONS e AUTH0. ADR-019 registra o cadastro explícito.
+- Windows, PostgreSQL 17.12 temporário em loopback com binários da EDB conferidos por SHA-256 em .tools. uv sync --locked, Ruff check e format --check, mypy em 17 arquivos e Pytest com 16 testes aprovados. Sem TEST_DATABASE_URL, 15 passaram e 1 foi pulado. Alembic upgrade head, check, downgrade base e upgrade head passaram no fithub_test. Zero usuários remanescentes após rollback dos testes. Docker indisponível localmente, Compose incluído na CI.
+- Testados assinatura, emissor, audience, expiração, clientes, chaves rotacionadas, indisponibilidade, cadastro idempotente, conflito de handle, acesso entre contas e bloqueio de perfil desativado. O provedor foi simulado apenas nos testes. Avatar depende da mídia e divulgação do perfil fica para T09.
+- O titular confirmou que ainda não tem tenant Auth0 e solicitou validação local. Próxima ação em T02 é validar ADR-007 com ambiente de desenvolvimento pelo roteiro em AUTH0.md. Cadastro e login reais, recuperação, renovação, logout e revogação continuam pendentes. Não iniciar T03 automaticamente.

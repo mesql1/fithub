@@ -1,0 +1,18 @@
+# Validação de identidade · T02
+
+A API valida tokens de acesso. O login e as credenciais pertencem ao Auth0. Os testes automatizados usam chaves RSA efêmeras e simulam apenas o provedor no processo de teste. Não há modo de autenticação simulada no servidor.
+
+## Ambiente de desenvolvimento pendente
+
+1. Em um tenant de desenvolvimento, registrar uma API com identificador próprio e RS256. Usar o perfil de access token Auth0 que inclui azp. Verificar o formato emitido antes de integrar outro perfil de token.
+2. Criar dois clientes diferentes. Para [Next.js](https://auth0.com/docs/quickstart/webapp/nextjs), usar Regular Web Application com sessão no servidor. Para [Expo](https://auth0.com/docs/quickstart/native/react-native), usar Native com Authorization Code e PKCE sem segredo no aplicativo. Registrar URLs exatas de callback e logout de cada cliente quando definidas. Não usar curingas.
+3. Em backend/.env, definir AUTH0_ISSUER com HTTPS e barra final, AUTH0_AUDIENCE com o identificador da API e AUTH0_WEB_CLIENT_ID e AUTH0_MOBILE_CLIENT_ID com os IDs dos clientes. O backend não precisa dos segredos dos clientes para [validar o token](https://auth0.com/docs/secure/tokens/access-tokens/validate-access-tokens).
+4. Usar Universal Login com duas contas de teste. Conferir cadastro, verificação de e-mail conforme política do tenant, login e retorno ao destino interno. Solicitar audience da API. Usar access token em Authorization Bearer. Não registrar tokens, senhas, cookies ou links de recuperação no repositório.
+
+## Roteiro de aceite real
+
+- Com cada cliente, cadastrar o perfil via POST /api/v1/me com Idempotency-Key UUID e consultar via GET. Repetir o cadastro. Conferir o mesmo UUID interno para a mesma identidade nos dois dispositivos. A segunda conta deve receber outro UUID. Repetir as tentativas de troca de titular de tests/test_identity.py.
+- [Recuperação](https://auth0.com/docs/authenticate/database-connections/password-change) com conta cadastrada e endereço ausente. Conferir mensagem genérica, entrega, expiração, uso único e login após a troca.
+- Confirmar 401 após expiração do access token. Testar renovação, falha de renovação e isolamento de pendências por conta. Testar [logout](https://auth0.com/docs/authenticate/login/logout) da aplicação e do Auth0 separadamente. Verificar a [revogação do refresh token](https://auth0.com/docs/secure/tokens/refresh-tokens/revoke-refresh-tokens) com nova tentativa de renovação.
+- Medir por quanto tempo o access token já emitido continua aceito após logout. A validação local por assinatura não garante invalidação imediata. A API consulta o estado da conta em cada operação. Desativar a conta bloqueia todas as sessões e não equivale ao logout de um único dispositivo.
+- Anotar resultados por cliente, configuração de expiração e limitações em TASKS. Não marcar o ADR-007 como validado antes desses testes.

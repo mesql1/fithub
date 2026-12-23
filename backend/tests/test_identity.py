@@ -1,0 +1,231 @@
+import json
+import time
+from collections.abc import Iterator
+from unittest.mock import patch
+
+import jwt
+import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
+from fastapi.testclient import TestClient
+
+from app.core.auth import keys, verify_token
+from app.main import app
+
+ISSUER = "https://tenant.example.com/"
+KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+def token(**claims: object) -> str:
+    now = int(time.time())
+    payload = {
+        "iss": ISSUER,
+        "aud": "api",
+        "sub": "auth0|1",
+        "azp": "web",
+        "iat": now,
+        "exp": now + 60,
+    }
+    return jwt.encode(
+        {**payload, **claims}, KEY, algorithm="RS256", headers={"kid": "test"}
+    )
+
+
+@pytest.fixture
+def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    keys.cache_clear()
+    monkeypatch.setenv("AUTH0_ISSUER", ISSUER)
+    monkeypatch.setenv("AUTH0_AUDIENCE", "api")
+    monkeypatch.setenv("AUTH0_WEB_CLIENT_ID", "web")
+    monkeypatch.setenv("AUTH0_MOBILE_CLIENT_ID", "native")
+    return TestClient(app)
+
+
+def test_no_credentials(client: TestClient) -> None:
+    assert client.get("/api/v1/me").status_code == 401
+    assert client.get("/health").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "claims",
+    [
+        {"exp": 1},
+        {"iss": "https://other.example.com/"},
+        {"aud": "web"},
+        {"sub": ""},
+        {"azp": "unknown"},
+        {"nbf": int(time.time()) + 3600},
+        {"gty": "client-credentials"},
+    ],
+)
+def test_invalid_token(client: TestClient, claims: dict[str, object]) -> None:
+    with patch("app.core.auth.PyJWKClient.get_signing_key_from_jwt") as lookup:
+        lookup.return_value.key = KEY.public_key()
+        response = client.get(
+            "/api/v1/me", headers={"Authorization": "Bearer " + token(**claims)}
+        )
+    assert response.status_code == 401
+    assert "auth0|" not in response.text
+
+
+def test_clients(client: TestClient) -> None:
+    with patch("app.core.auth.PyJWKClient.get_signing_key_from_jwt") as lookup:
+        lookup.return_value.key = KEY.public_key()
+        for azp in ("web", "native"):
+            assert verify_token(token(azp=azp)).subject == "auth0|1"
+
+
+def test_key_rotation(client: TestClient) -> None:
+    public = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(KEY.public_key()))
+    with patch(
+        "app.core.auth.PyJWKClient.fetch_data",
+        side_effect=[
+            {"keys": [{**public, "kid": "old"}]},
+            {"keys": [{**public, "kid": "test"}]},
+        ],
+    ) as fetch:
+        assert verify_token(token()).subject == "auth0|1"
+        assert fetch.call_count == 2
+
+
+def test_key_service_unavailable(client: TestClient) -> None:
+    with patch(
+        "app.core.auth.PyJWKClient.fetch_data",
+        side_effect=jwt.PyJWKClientConnectionError("offline"),
+    ):
+        result = client.get(
+            "/api/v1/me", headers={"Authorization": "Bearer " + token()}
+        )
+        assert result.status_code == 503
+        assert result.json()["code"] == "AUTH_UNAVAILABLE"
+
+
+def test_invalid_signature(client: TestClient) -> None:
+    with patch("app.core.auth.PyJWKClient.get_signing_key_from_jwt") as lookup:
+        lookup.return_value.key = rsa.generate_private_key(
+            public_exponent=65537, key_size=2048
+        ).public_key()
+        assert (
+            client.get(
+                "/api/v1/me", headers={"Authorization": "Bearer " + token()}
+            ).status_code
+            == 401
+        )
+
+
+def test_unconfigured(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("AUTH0_ISSUER")
+    assert (
+        client.get(
+            "/api/v1/me", headers={"Authorization": "Bearer " + token()}
+        ).status_code
+        == 503
+    )
+
+
+def test_profile_isolation(client: TestClient) -> None:
+    import os
+    from uuid import uuid4
+
+    from sqlalchemy import create_engine, update
+    from sqlalchemy.engine import make_url
+    from sqlalchemy.orm import Session
+
+    from app.core.db import database
+    from app.modules.identity.models import User
+
+    url = os.getenv("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("Requires disposable PostgreSQL")
+    assert make_url(url).database == "fithub_test"
+    engine = create_engine(url, hide_parameters=True)
+    with engine.connect() as connection, connection.begin() as transaction:
+
+        def test_session() -> Iterator[Session]:
+            with Session(
+                bind=connection,
+                join_transaction_mode="create_savepoint",
+                expire_on_commit=False,
+            ) as session:
+                yield session
+
+        app.dependency_overrides[database] = test_session
+        try:
+            with patch("app.core.auth.PyJWKClient.get_signing_key_from_jwt") as lookup:
+                lookup.return_value.key = KEY.public_key()
+                path = "/api/v1/me"
+                a = {
+                    "Authorization": "Bearer " + token(),
+                    "Idempotency-Key": str(uuid4()),
+                }
+                b = {
+                    "Authorization": "Bearer " + token(sub="auth0|2", azp="native"),
+                    "Idempotency-Key": str(uuid4()),
+                }
+                body = {"handle": "ALICE", "display_name": "Alice"}
+                assert client.get(path, headers=a).status_code == 404
+                created = client.post(path, headers=a, json=body)
+                assert created.status_code == 201
+                profile = created.json()
+                assert profile["handle"] == "alice" and not profile["profile_public"]
+                assert "auth0|" not in created.text
+                assert client.post(path, headers=a, json=body).json() == profile
+                assert (
+                    client.post(
+                        path, headers=a, json={**body, "handle": "other"}
+                    ).status_code
+                    == 409
+                )
+                assert client.post(path, headers=b, json=body).status_code == 409
+                second = client.post(
+                    path, headers=b, json={"handle": "bob", "display_name": "Bob"}
+                )
+                assert (
+                    second.status_code == 201 and second.json()["id"] != profile["id"]
+                )
+                assert (
+                    client.patch(
+                        path, headers=b, json={"id": profile["id"], "bio": "bad"}
+                    ).status_code
+                    == 422
+                )
+                assert (
+                    client.patch(path, headers=b, json={"handle": "Alice"}).status_code
+                    == 409
+                )
+                assert (
+                    client.patch(
+                        path, headers=b, json={"timezone": "invalid"}
+                    ).status_code
+                    == 422
+                )
+                assert (
+                    client.patch(
+                        path,
+                        headers=b,
+                        json={"bio": "Treinos", "timezone": "America/Sao_Paulo"},
+                    ).json()["bio"]
+                    == "Treinos"
+                )
+                result = client.get(path, headers=a)
+                assert (
+                    result.json() == profile
+                    and result.headers["cache-control"] == "no-store"
+                )
+                assert (
+                    client.get(path + "/" + profile["id"], headers=b).status_code == 404
+                )
+                connection.execute(
+                    update(User)
+                    .where(User.handle == "alice")
+                    .values(status="deactivated")
+                )
+                assert client.get(path, headers=a).status_code == 403
+                assert (
+                    client.patch(path, headers=a, json={"bio": "blocked"}).status_code
+                    == 403
+                )
+                assert client.get(path, headers=b).status_code == 200
+        finally:
+            app.dependency_overrides.pop(database)
+            transaction.rollback()
+    engine.dispose()
