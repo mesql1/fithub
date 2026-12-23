@@ -2,7 +2,11 @@
 
 A API valida tokens de acesso. O login e as credenciais pertencem ao Auth0. Os testes automatizados usam chaves RSA efêmeras e simulam apenas o provedor no processo de teste. Não há modo de autenticação simulada no servidor.
 
-## Ambiente de desenvolvimento pendente
+## Ambiente de desenvolvimento
+
+Em 23/12/2026 foram criados FitHub API Dev (audience `https://api.fithub.test`, perfil Auth0 e RS256), FitHub Web (Regular Web Application) e FitHub Mobile (Native). O identificador da API é uma audiência lógica. Não é um endereço de implantação. A aplicação de teste criada pelo Auth0 não faz parte dos clientes aceitos pelo backend.
+
+O arquivo local backend/.env contém o emissor e os identificadores dos dois clientes. Para reproduzir em outro ambiente, siga as instruções abaixo. Mantenha dados do tenant fora do repositório.
 
 1. Em um tenant de desenvolvimento, registrar uma API com identificador próprio e RS256. Usar o perfil de access token Auth0 que inclui azp. Verificar o formato emitido antes de integrar outro perfil de token.
 2. Criar dois clientes diferentes. Para [Next.js](https://auth0.com/docs/quickstart/webapp/nextjs), usar Regular Web Application com sessão no servidor. Para [Expo](https://auth0.com/docs/quickstart/native/react-native), usar Native com Authorization Code e PKCE sem segredo no aplicativo. Registrar URLs exatas de callback e logout de cada cliente quando definidas. Não usar curingas.
@@ -16,3 +20,7 @@ A API valida tokens de acesso. O login e as credenciais pertencem ao Auth0. Os t
 - Confirmar 401 após expiração do access token. Testar renovação, falha de renovação e isolamento de pendências por conta. Testar [logout](https://auth0.com/docs/authenticate/login/logout) da aplicação e do Auth0 separadamente. Verificar a [revogação do refresh token](https://auth0.com/docs/secure/tokens/refresh-tokens/revoke-refresh-tokens) com nova tentativa de renovação.
 - Medir por quanto tempo o access token já emitido continua aceito após logout. A validação local por assinatura não garante invalidação imediata. A API consulta o estado da conta em cada operação. Desativar a conta bloqueia todas as sessões e não equivale ao logout de um único dispositivo.
 - Anotar resultados por cliente, configuração de expiração e limitações em TASKS. Não marcar o ADR-007 como validado antes desses testes.
+
+## Acesso delegado confirmado
+
+A política da API exige autorização individual. Os clientes Web e Mobile receberam acesso delegado de usuário, sem a opção de conceder automaticamente todas as permissões. Não foi concedido acesso anônimo nem de máquina a máquina a esses dois clientes. A descoberta OpenID e a consulta pública de chaves não substituem a validação com um access token real.
