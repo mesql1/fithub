@@ -84,3 +84,7 @@ uv run --locked --env-file .env uvicorn app.main:app --reload
 ## Continuidade
 
 Leia [AGENTS.md](AGENTS.md), o [registro de tarefas](docs/TASKS.md) e as [decisões](docs/DECISIONS.md).
+
+## Prova de login da T02
+
+Em backend, com o .env de desenvolvimento configurado e o uv disponível, execute `uv run --locked --env-file .env python auth_probe.py`. Abra [o login local](http://127.0.0.1:8765/login) e siga [o roteiro de identidade](docs/AUTH0.md). Encerre o processo com Ctrl+C.

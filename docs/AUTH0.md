@@ -24,3 +24,11 @@ O arquivo local backend/.env contém o emissor e os identificadores dos dois cli
 ## Acesso delegado confirmado
 
 A política da API exige autorização individual. Os clientes Web e Mobile receberam acesso delegado de usuário, sem a opção de conceder automaticamente todas as permissões. Não foi concedido acesso anônimo nem de máquina a máquina a esses dois clientes. A descoberta OpenID e a consulta pública de chaves não substituem a validação com um access token real.
+
+## Prova local do cliente público
+
+O FitHub Mobile do tenant de desenvolvimento aceita `http://127.0.0.1:8765/callback` em Allowed Callback URLs e `http://127.0.0.1:8765/signed-out` em Allowed Logout URLs. Foi mantida a confirmação de retorno pelo usuário. Limitar essas URLs ao desenvolvimento e removê-las ao encerrar a prova. O cliente web e os links nativos definitivos precisam de endereços próprios.
+
+Execute o comando do README e use uma conta de teste do FitHub no Universal Login. Abra uma tentativa por vez. O estado expira em dez minutos. A prova usa Authlib com Authorization Code e PKCE S256, solicita openid e a audiência da API, verifica o access token com app.core.auth.verify_token e não persiste tokens ou dados de perfil. O servidor de teste fica fora da aplicação principal, restrito ao loopback e sem log de acessos.
+
+Depois de ver “Login validado”, use “Encerrar sessão de teste” e confira o retorno do [logout do Auth0](https://auth0.com/docs/authenticate/login/logout/redirect-users-after-logout). Não envie a URL de retorno ou credenciais pelo chat. Verifique separadamente renovação e revogação, pois esta prova não solicita offline_access. A prova não testa o SDK Expo, o BFF do Next.js ou a persistência em PostgreSQL.

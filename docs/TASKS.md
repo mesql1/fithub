@@ -50,3 +50,10 @@
 - Cadastro da FitHub API Dev, FitHub Web e FitHub Mobile concluído. Acesso delegado por usuário confirmado para os dois clientes após recarregar o painel. Sem concessão automática de permissões futuras. A aplicação de teste gerada pelo provedor ficou fora da lista do backend.
 - docs/AUTH0.md atualizado. Em backend/.env local ignorado pelo Git, configurados emissor, audience e IDs públicos dos clientes. Verificação real com o Python do backend confirmou issuer e jwks_uri na descoberta OpenID Connect, suporte a S256 e duas chaves RS256 de assinatura. Pytest local com .env teve 15 aprovados e 1 teste de banco pulado (banco desligado).
 - T02 continua parcial. Definir callbacks e URLs de logout exatas para a prova de integração antes do login real. Validar emissão e renovação, recuperação, logout e revogação conforme AUTH0.md. Não há evidência de login de usuário do FitHub ainda.
+
+### 23/12/2026 · T02 · prova de login com PKCE
+
+- Incluídos backend/auth_probe.py e tests/test_auth_probe.py, dependências de desenvolvimento no pyproject e uv.lock, instruções no README e AUTH0.md. Sem alteração de API ou migration. O cliente público permite testar o validador do backend sem expor segredo do cliente web.
+- Confirmadas após recarga as URLs locais de callback e logout no FitHub Mobile (porta 8765). Confirmação do Auth0 preservada. Ainda não configurados os endereços finais do Expo e Next.js.
+- Pytest local com 19 aprovados e 1 teste de banco pulado, mypy em 19 arquivos. Quatro testes novos com troca simulada cobrem PKCE, vínculo ao navegador, uso único, troca de código e logout.
+- Próximo passo em T02 é verificar o resultado do login e logout reais pelo roteiro de AUTH0.md. Recuperação, expiração real, renovação, revogação e testes nos clientes finais continuam pendentes.

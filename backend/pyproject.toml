@@ -14,7 +14,16 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["httpx2", "mypy", "openapi-spec-validator", "pytest", "ruff"]
+dev = [
+    "authlib>=1.6,<2",
+    "httpx2",
+    "mypy",
+    "openapi-spec-validator",
+    "pytest",
+    "requests>=2.34.2",
+    "ruff",
+    "types-requests>=2.33.0.20261030",
+]
 
 [tool.mypy]
 strict = true
