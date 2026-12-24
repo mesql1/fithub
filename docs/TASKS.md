@@ -153,3 +153,10 @@
 - Prova manual em df256fc no FitHub35 com Auth0 real e FastAPI local. Login retornou ao app e GET /api/v1/me resultou em 404 PROFILE_NOT_FOUND. A identidade foi aceita sem criar perfil. Logout exibiu “Sessão encerrada”. Nova entrada exigiu credenciais e foi cancelada sem recuperar a sessão.
 - Conferidos os arquivos principais da cópia local contra o repositório. TypeScript sem erros e 8/8 testes de perfil aprovados. Atualizados apenas AUTH0 e TASKS. Nenhuma alteração de contrato, banco ou arquitetura.
 - Próximo passo recomendado é testar o ciclo do perfil com uma conta descartável, incluindo criação, leitura e edição, sem usar a conta pessoal. Permanecem pendentes a recusa do link de recuperação expirado e o teste em iOS. O fluxo Android observado não ofereceu cancelamento do logout.
+
+### T02 · ciclo do perfil privado entre clientes
+
+- Em backend/tests/test_identity.py, extraída a preparação comum do PostgreSQL e acrescentado o ciclo de uma identidade fictícia nos clientes web e mobile via TestClient. Cadastro privado, leitura, edição dos cinco campos, limpeza de bio e repetição após edição preservaram o mesmo perfil. Cadastro sem chave, nova chave conflitante e alterações inválidas foram recusados. Verificadas respostas sem cache e mantido o teste de isolamento entre contas.
+- PostgreSQL real em fithub_test, revisão 12ac3f2933c9. Tokens de teste assinados localmente e resolução de chave simulada. Nenhuma conta externa criada ou modificada. Zero usuários e vínculos antes e depois da suíte. Sem mudança na API, no esquema ou na arquitetura.
+- Ruff check e format --check, mypy, alembic check e 28 testes passaram no Windows. README atualizado com o comando de execução dos dois testes de perfil.
+- Próxima ação é revisar a matriz de aceite RF-001 a RF-005 e o ADR-007 antes da T03. O teste do perfil com tokens locais não valida edição pelas interfaces finais. Permanecem pendentes o link de recuperação expirado e o teste nativo iOS.

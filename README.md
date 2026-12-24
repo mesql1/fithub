@@ -72,7 +72,9 @@ Set-Location ..
 docker compose down
 ```
 
-Sem `TEST_DATABASE_URL`, Pytest pula o teste de integração. Nunca aponte essa variável para dados reais. Na CI, o banco é novo a cada execução e também passa por `alembic downgrade base` e nova aplicação. O downgrade remove as tabelas.
+Para verificar apenas o ciclo do perfil e o isolamento entre contas, execute `uv run --locked python -m pytest -q tests/test_identity.py -k profile`. Os testes usam o FastAPI com tokens assinados localmente para simular os clientes web e mobile. Cada teste reverte sua transação no PostgreSQL.
+
+Sem `TEST_DATABASE_URL`, Pytest pula os dois testes de integração de perfil. Nunca aponte essa variável para dados reais. Na CI, o banco é novo a cada execução e também passa por `alembic downgrade base` e nova aplicação. O downgrade remove as tabelas.
 
 Para usar um banco de desenvolvimento persistente, defina `DATABASE_URL` em `backend/.env` com o driver `postgresql+psycopg`, configure o [Auth0 de testes](docs/AUTH0.md) e execute em backend:
 

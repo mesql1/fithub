@@ -1,15 +1,22 @@
 import json
+import os
 import time
 from collections.abc import Iterator
 from unittest.mock import patch
+from uuid import uuid4
 
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
+from sqlalchemy import Connection, create_engine, update
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session
 
 from app.core.auth import keys, verify_token
+from app.core.db import database
 from app.main import app
+from app.modules.identity.models import User
 
 ISSUER = "https://tenant.example.com/"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -141,17 +148,8 @@ def test_unconfigured(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> No
     )
 
 
-def test_profile_isolation(client: TestClient) -> None:
-    import os
-    from uuid import uuid4
-
-    from sqlalchemy import create_engine, update
-    from sqlalchemy.engine import make_url
-    from sqlalchemy.orm import Session
-
-    from app.core.db import database
-    from app.modules.identity.models import User
-
+@pytest.fixture
+def profile_db() -> Iterator[Connection]:
     url = os.getenv("TEST_DATABASE_URL")
     if not url:
         pytest.skip("Requires disposable PostgreSQL")
@@ -171,80 +169,134 @@ def test_profile_isolation(client: TestClient) -> None:
         try:
             with patch("app.core.auth.PyJWKClient.get_signing_key_from_jwt") as lookup:
                 lookup.return_value.key = KEY.public_key()
-                path = "/api/v1/me"
-                a = {
-                    "Authorization": "Bearer " + token(),
-                    "Idempotency-Key": str(uuid4()),
-                }
-                b = {
-                    "Authorization": "Bearer " + token(sub="auth0|2", azp="native"),
-                    "Idempotency-Key": str(uuid4()),
-                }
-                body = {"handle": "ALICE", "display_name": "Alice"}
-                assert client.get(path, headers=a).status_code == 404
-                created = client.post(path, headers=a, json=body)
-                assert created.status_code == 201
-                profile = created.json()
-                assert profile["handle"] == "alice" and not profile["profile_public"]
-                assert "auth0|" not in created.text
-                assert client.post(path, headers=a, json=body).json() == profile
-                assert (
-                    client.post(
-                        path, headers=a, json={**body, "handle": "other"}
-                    ).status_code
-                    == 409
-                )
-                assert client.post(path, headers=b, json=body).status_code == 409
-                second = client.post(
-                    path, headers=b, json={"handle": "bob", "display_name": "Bob"}
-                )
-                assert (
-                    second.status_code == 201 and second.json()["id"] != profile["id"]
-                )
-                assert (
-                    client.patch(
-                        path, headers=b, json={"id": profile["id"], "bio": "bad"}
-                    ).status_code
-                    == 422
-                )
-                assert (
-                    client.patch(path, headers=b, json={"handle": "Alice"}).status_code
-                    == 409
-                )
-                assert (
-                    client.patch(
-                        path, headers=b, json={"timezone": "invalid"}
-                    ).status_code
-                    == 422
-                )
-                assert (
-                    client.patch(
-                        path,
-                        headers=b,
-                        json={"bio": "Treinos", "timezone": "America/Sao_Paulo"},
-                    ).json()["bio"]
-                    == "Treinos"
-                )
-                result = client.get(path, headers=a)
-                assert (
-                    result.json() == profile
-                    and result.headers["cache-control"] == "no-store"
-                )
-                assert (
-                    client.get(path + "/" + profile["id"], headers=b).status_code == 404
-                )
-                connection.execute(
-                    update(User)
-                    .where(User.handle == "alice")
-                    .values(status="deactivated")
-                )
-                assert client.get(path, headers=a).status_code == 403
-                assert (
-                    client.patch(path, headers=a, json={"bio": "blocked"}).status_code
-                    == 403
-                )
-                assert client.get(path, headers=b).status_code == 200
+                yield connection
         finally:
             app.dependency_overrides.pop(database)
             transaction.rollback()
     engine.dispose()
+
+
+@pytest.mark.usefixtures("profile_db")
+def test_profile_lifecycle_across_clients(client: TestClient) -> None:
+    path = "/api/v1/me"
+    web = {"Authorization": "Bearer " + token()}
+    mobile = {"Authorization": "Bearer " + token(azp="native")}
+    registration = {**web, "Idempotency-Key": str(uuid4())}
+    body = {"handle": "Runner_01", "display_name": "Ana"}
+
+    missing = client.get(path, headers=mobile)
+    assert missing.status_code == 404
+    assert missing.json()["code"] == "PROFILE_NOT_FOUND"
+    assert client.post(path, headers=web, json=body).status_code == 422
+    created = client.post(path, headers=registration, json=body)
+    assert created.status_code == 201
+    initial = {
+        "id": created.json()["id"],
+        "handle": "runner_01",
+        "display_name": "Ana",
+        "bio": "",
+        "preferred_unit": "kg",
+        "timezone": "UTC",
+        "profile_public": False,
+    }
+    assert created.json() == initial
+    mobile_read = client.get(path, headers=mobile)
+    assert mobile_read.status_code == 200
+    assert mobile_read.json() == initial
+
+    edits = {
+        "handle": "RUNNER_02",
+        "display_name": "Ana Silva",
+        "bio": "Treino de força",
+        "timezone": "America/Sao_Paulo",
+        "preferred_unit": "lb",
+    }
+    updated = client.patch(path, headers=mobile, json=edits)
+    expected = {**initial, **edits, "handle": "runner_02"}
+    assert updated.status_code == 200
+    assert updated.json() == expected
+    assert client.get(path, headers=web).json() == expected
+
+    replay = client.post(path, headers=registration, json=body)
+    assert replay.status_code == 201
+    assert replay.json() == expected
+    duplicate = client.post(
+        path, headers={**mobile, "Idempotency-Key": str(uuid4())}, json=body
+    )
+    assert duplicate.status_code == 409
+    assert duplicate.json()["code"] == "PROFILE_EXISTS"
+
+    for invalid in ({"bio": None}, {"preferred_unit": "oz"}, {"profile_public": True}):
+        response = client.patch(
+            path, headers=web, json={"display_name": "Rejected", **invalid}
+        )
+        assert response.status_code == 422
+    assert client.get(path, headers=mobile).json() == expected
+    cleared = client.patch(path, headers=web, json={"bio": ""})
+    assert cleared.status_code == 200
+    assert client.get(path, headers=mobile).json() == {**expected, "bio": ""}
+    for response in (
+        missing,
+        created,
+        mobile_read,
+        updated,
+        replay,
+        duplicate,
+        cleared,
+    ):
+        assert response.headers["cache-control"] == "no-store"
+
+
+def test_profile_isolation(client: TestClient, profile_db: Connection) -> None:
+    path = "/api/v1/me"
+    a = {
+        "Authorization": "Bearer " + token(),
+        "Idempotency-Key": str(uuid4()),
+    }
+    b = {
+        "Authorization": "Bearer " + token(sub="auth0|2", azp="native"),
+        "Idempotency-Key": str(uuid4()),
+    }
+    body = {"handle": "ALICE", "display_name": "Alice"}
+    assert client.get(path, headers=a).status_code == 404
+    created = client.post(path, headers=a, json=body)
+    assert created.status_code == 201
+    profile = created.json()
+    assert profile["handle"] == "alice" and not profile["profile_public"]
+    assert "auth0|" not in created.text
+    assert client.post(path, headers=a, json=body).json() == profile
+    assert (
+        client.post(path, headers=a, json={**body, "handle": "other"}).status_code
+        == 409
+    )
+    assert client.post(path, headers=b, json=body).status_code == 409
+    second = client.post(path, headers=b, json={"handle": "bob", "display_name": "Bob"})
+    assert second.status_code == 201 and second.json()["id"] != profile["id"]
+    assert (
+        client.patch(
+            path, headers=b, json={"id": profile["id"], "bio": "bad"}
+        ).status_code
+        == 422
+    )
+    assert client.patch(path, headers=b, json={"handle": "Alice"}).status_code == 409
+    assert (
+        client.patch(path, headers=b, json={"timezone": "invalid"}).status_code == 422
+    )
+    assert (
+        client.patch(
+            path,
+            headers=b,
+            json={"bio": "Treinos", "timezone": "America/Sao_Paulo"},
+        ).json()["bio"]
+        == "Treinos"
+    )
+    result = client.get(path, headers=a)
+    assert result.json() == profile and result.headers["cache-control"] == "no-store"
+    assert client.get(path + "/" + profile["id"], headers=b).status_code == 404
+
+    profile_db.execute(
+        update(User).where(User.handle == "alice").values(status="deactivated")
+    )
+    assert client.get(path, headers=a).status_code == 403
+    assert client.patch(path, headers=a, json={"bio": "blocked"}).status_code == 403
+    assert client.get(path, headers=b).status_code == 200
