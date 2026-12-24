@@ -147,3 +147,9 @@
 - O PowerShell dividiu um argumento opcional do Gradle, removido na repetição. Em seguida o Ninja rejeitou o caminho gerado para RNAuth0Spec acima de 260 caracteres. Alterado spikes/expo-auth0/pnpm-workspace.yaml para nodeLinker hoisted. Em cópia local ignorada .tools/mobile com o mesmo código e lockfile, instalação congelada, peers, TypeScript, 8 testes, prebuild e assembleDebug passaram (198 tarefas). APK instalado. A cópia de teste não acompanha edições futuras automaticamente.
 - FastAPI e PostgreSQL de teste iniciados com Alembic. GET /health retornou 200 pelo próprio emulador. Metro recusou 10.0.2.2 com 403 e respondeu 200 pelo ADB em 127.0.0.1. Após configurar debug_http_host no APK de teste, o app mostrou Identidade · Mobile e Entrar com Auth0.
 - A segunda execução macOS da CI anterior foi cancelada. Próxima ação é validar no emulador o login interativo, GET /me e logout. A recusa do link expirado e a validação no iOS seguem pendentes.
+
+### T02 · login e logout Android validados
+
+- Prova manual em df256fc no FitHub35 com Auth0 real e FastAPI local. Login retornou ao app e GET /api/v1/me resultou em 404 PROFILE_NOT_FOUND. A identidade foi aceita sem criar perfil. Logout exibiu “Sessão encerrada”. Nova entrada exigiu credenciais e foi cancelada sem recuperar a sessão.
+- Conferidos os arquivos principais da cópia local contra o repositório. TypeScript sem erros e 8/8 testes de perfil aprovados. Atualizados apenas AUTH0 e TASKS. Nenhuma alteração de contrato, banco ou arquitetura.
+- Próximo passo recomendado é testar o ciclo do perfil com uma conta descartável, incluindo criação, leitura e edição, sem usar a conta pessoal. Permanecem pendentes a recusa do link de recuperação expirado e o teste em iOS. O fluxo Android observado não ofereceu cancelamento do logout.

@@ -71,3 +71,9 @@ O aplicativo isolado de desenvolvimento em `spikes/expo-auth0` usa [react-native
 5. Confirmar o retorno do login e a resposta 200 ou 404 PROFILE_NOT_FOUND. Cancelar o logout e tentar de novo, confirmar o retorno à tela inicial e repetir o login. Registrar só resultados, sem dados da conta. A exportação e o prebuild não validam a autenticação no aparelho.
 
 Em 24/12/2026 o painel do Auth0 confirmou a inclusão do retorno Android acima nos dois campos do FitHub Mobile de desenvolvimento, com o domínio real do tenant. Os retornos da prova Python foram preservados. O retorno iOS continua pendente.
+
+### Resultado no Android · 24/12/2026
+
+O login real pelo SDK no emulador Android 15 voltou ao aplicativo. A mensagem de token aceito sem perfil corresponde exclusivamente a HTTP 404 com código PROFILE_NOT_FOUND na consulta autenticada a GET /api/v1/me. A prova não cria perfil.
+
+O logout retornou ao aplicativo com “Sessão encerrada”. Uma nova tentativa abriu o formulário do Auth0 sem autenticação automática. O cancelamento dessa segunda entrada devolveu a tela anônima com a opção de tentar novamente. O logout foi direto, sem oportunidade de cancelar a saída. O cancelamento do login e o cancelamento do logout são cenários distintos.
