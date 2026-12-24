@@ -76,3 +76,9 @@
 - O responsável confirmou o cadastro de uma conta de teste com e-mail e senha, o recebimento do e-mail de recuperação do Auth0, a redefinição da senha pelo link e o login bem-sucedido com a nova senha. Caso positivo de RF-003 validado manualmente no ambiente de desenvolvimento.
 - Ainda falta testar o comportamento com endereço não cadastrado e links usados ou expirados. A T02 também segue aberta para validar expiração, renovação e revogação com tokens reais e a integração nos clientes finais.
 - Alteração restrita a este registro. Sem dados da conta de teste, mudanças de código ou migrações.
+
+### 23/12/2026 · T02 · recuperação com endereço não cadastrado
+
+- Testado o Universal Login do FitHub Mobile com um endereço fictício único no domínio reservado example.invalid. Após o envio, o Auth0 exibiu “Check Your Email” e pediu para verificar a caixa de entrada, sem indicar se havia uma conta. Evidência manual do comportamento público de RF-003.
+- Próxima verificação de RF-003 é reabrir o link de recuperação já usado pelo responsável e observar a recusa. Ainda falta verificar um link expirado. O caso de uso único deve ser conferido em uma aba separada da caixa de e-mail, sem copiar a URL para o chat.
+- Apenas atualização de documentação. Os testes de expiração, renovação e revogação de tokens reais permanecem pendentes.
