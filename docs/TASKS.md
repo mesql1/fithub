@@ -70,3 +70,9 @@
 - No navegador, com o código de a5d072e e uma nova autorização do FitHub Mobile, a prova exibiu “Login validado”. O botão “Encerrar sessão de teste” levou a /signed-out. Reabrir /result mostrou “Sessão ausente ou expirada”. Uma nova visita a /login exibiu o formulário do Auth0, sem reutilizar a sessão anterior.
 - Evidência restrita à prova local com o cliente nativo e o tenant de desenvolvimento. Nenhum token foi armazenado para uso após o logout. Não foi verificada revogação de tokens nem execução em Expo ou Next.js. Apenas docs/TASKS.md alterado nesta etapa, sem mudanças de código ou banco.
 - T02 permanece em andamento. Próxima ação é testar a recuperação de senha com conta de teste por e-mail e senha conforme docs/AUTH0.md. Depois validar expiração, renovação, revogação e os clientes finais.
+
+### 23/12/2026 · T02 · recuperação de senha
+
+- O responsável confirmou o cadastro de uma conta de teste com e-mail e senha, o recebimento do e-mail de recuperação do Auth0, a redefinição da senha pelo link e o login bem-sucedido com a nova senha. Caso positivo de RF-003 validado manualmente no ambiente de desenvolvimento.
+- Ainda falta testar o comportamento com endereço não cadastrado e links usados ou expirados. A T02 também segue aberta para validar expiração, renovação e revogação com tokens reais e a integração nos clientes finais.
+- Alteração restrita a este registro. Sem dados da conta de teste, mudanças de código ou migrações.
