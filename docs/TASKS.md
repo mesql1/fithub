@@ -82,3 +82,9 @@
 - Testado o Universal Login do FitHub Mobile com um endereço fictício único no domínio reservado example.invalid. Após o envio, o Auth0 exibiu “Check Your Email” e pediu para verificar a caixa de entrada, sem indicar se havia uma conta. Evidência manual do comportamento público de RF-003.
 - Próxima verificação de RF-003 é reabrir o link de recuperação já usado pelo responsável e observar a recusa. Ainda falta verificar um link expirado. O caso de uso único deve ser conferido em uma aba separada da caixa de e-mail, sem copiar a URL para o chat.
 - Apenas atualização de documentação. Os testes de expiração, renovação e revogação de tokens reais permanecem pendentes.
+
+### 23/12/2026 · T02 · uso único do link de recuperação
+
+- O responsável reabriu o mesmo link após redefinir a senha. O Auth0 informou que o link era inválido por já ter sido usado. Caso de uso único de RF-003 validado manualmente.
+- Para verificar a expiração, consultar o prazo do modelo Change Password no Auth0. Solicitar um link novo, deixá-lo sem uso até passar o prazo e verificar se a página recusa a abertura. O teste de expiração e as verificações de tokens reais e dos clientes finais continuam pendentes.
+- Alteração restrita a este registro de evidência.
