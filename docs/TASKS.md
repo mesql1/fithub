@@ -118,3 +118,6 @@
 - Callback e retorno de logout locais do FitHub Web confirmados no painel após salvar. Preparado .env.local ignorado pelo Git com as configurações públicas e chave de sessão aleatória. O segredo do cliente web precisa ser inserido localmente para a troca de código real.
 - Geração OpenAPI, TypeScript, build e verificação de acesso anônimo passaram no Windows. Adicionada CI da prova web. O build com configuração parcial do Auth0 avisa sobre os campos ausentes. Não houve alteração no banco nem no backend.
 - Próxima ação é preencher o segredo do cliente, iniciar FastAPI com PostgreSQL e validar login, consulta ao perfil e logout reais no Next.js. Expo segue pendente de ambiente nativo para testar o SDK no Android ou iOS.
+
+- CIs web e backend aprovadas em 6b93396 após ajustar a revisão do checkout web. A prova também desativa a geração automática de AGENTS.md do Next.js, preservando as instruções mantidas na raiz.
+- Configuração confidencial preenchida localmente. PostgreSQL descartável e FastAPI iniciados, migration aplicada e /health respondeu 200. GET /identity sem sessão redirecionou ao Auth0 com PKCE S256 e callback web esperado. Troca do código, consulta autenticada e logout aguardam login interativo.
