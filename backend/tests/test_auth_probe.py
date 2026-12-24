@@ -82,11 +82,42 @@ def test_exchange_and_logout(client: TestClient) -> None:
         assert form["redirect_uri"] == [ORIGIN + "/callback"]
         assert form["code_verifier"] and "client_secret" not in form
         assert not send.call_args.kwargs["allow_redirects"]
-    assert client.get("/result").status_code == 200
+    page = client.get("/result")
+    assert page.status_code == 200
+    assert page.headers["referrer-policy"] == "same-origin"
+    assert result.headers["referrer-policy"] == "no-referrer"
     assert client.post("/logout").status_code == 400
+    for origin in ("null", "https://other.example.com"):
+        assert client.post("/logout", headers={"origin": origin}).status_code == 400
     logout = client.post("/logout", headers={"origin": ORIGIN})
     assert logout.status_code == 303
     assert parse_qs(urlsplit(logout.headers["location"]).query)["returnTo"] == [
         ORIGIN + "/signed-out"
     ]
     assert client.get("/result").status_code == 400
+
+
+@pytest.mark.parametrize("status,expected", [(401, "rejeitou"), (503, "indisponíveis")])
+def test_safe_validation_error(
+    client: TestClient, status: int, expected: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from fastapi import HTTPException
+
+    start = client.get("/login")
+    state = parse_qs(urlsplit(start.headers["location"]).query)["state"][0]
+    with (
+        patch(
+            "auth_probe.OAuth2Session.fetch_token",
+            return_value={"access_token": "test-only"},
+        ),
+        patch(
+            "auth_probe.verify_token",
+            side_effect=HTTPException(status, "private-detail"),
+        ),
+    ):
+        client.get("/callback", params={"code": "fake", "state": state})
+    response = client.get("/result")
+    assert response.status_code == 400 and expected in response.text
+    assert client.post("/logout", headers={"origin": ORIGIN}).status_code == 400
+    output = response.text + capsys.readouterr().out
+    assert "private-detail" not in output and "test-only" not in output

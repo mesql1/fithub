@@ -57,3 +57,10 @@
 - Confirmadas após recarga as URLs locais de callback e logout no FitHub Mobile (porta 8765). Confirmação do Auth0 preservada. Ainda não configurados os endereços finais do Expo e Next.js.
 - Pytest local com 19 aprovados e 1 teste de banco pulado, mypy em 19 arquivos. Quatro testes novos com troca simulada cobrem PKCE, vínculo ao navegador, uso único, troca de código e logout.
 - Próximo passo em T02 é verificar o resultado do login e logout reais pelo roteiro de AUTH0.md. Recuperação, expiração real, renovação, revogação e testes nos clientes finais continuam pendentes.
+
+### 23/12/2026 · T02 · login real confirmado
+
+- FitHub Mobile via PKCE no navegador e servidor local. O painel registrou autenticação e troca de código bem-sucedidas. Após correção, a página de resultado e o servidor confirmaram a validação do access token real. Isso não comprova execução do aplicativo Expo.
+- backend/app/core/auth.py tolera até 5 s apenas em iat, mantendo exp e nbf estritos. Falha 401 reproduzida com iat 3 s à frente. Os erros originais não tinham diagnóstico detalhado. backend/auth_probe.py passou a separar falhas sem exibir credenciais.
+- Primeiro POST de logout foi recusado pelo servidor local e a sessão permaneceu ativa. Ajustada a política de referência apenas em /result. Atualizados docs/AUTH0.md, tests/test_auth_probe.py e tests/test_identity.py. Sem migração. Ruff, formatação e mypy em 19 arquivos passaram. Pytest com PostgreSQL 17 temporário teve 26 aprovações. Banco encerrado.
+- Próxima ação em T02 é repetir a autorização após reinício da prova, testar Encerrar sessão de teste e confirmar o retorno /signed-out e o bloqueio de /result. Pendentes recuperação, expiração real, renovação, revogação e validação nos clientes finais.

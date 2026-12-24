@@ -32,3 +32,9 @@ O FitHub Mobile do tenant de desenvolvimento aceita `http://127.0.0.1:8765/callb
 Execute o comando do README e use uma conta de teste do FitHub no Universal Login. Abra uma tentativa por vez. O estado expira em dez minutos. A prova usa Authlib com Authorization Code e PKCE S256, solicita openid e a audiência da API, verifica o access token com app.core.auth.verify_token e não persiste tokens ou dados de perfil. O servidor de teste fica fora da aplicação principal, restrito ao loopback e sem log de acessos.
 
 Depois de ver “Login validado”, use “Encerrar sessão de teste” e confira o retorno do [logout do Auth0](https://auth0.com/docs/authenticate/login/logout/redirect-users-after-logout). Não envie a URL de retorno ou credenciais pelo chat. Verifique separadamente renovação e revogação, pois esta prova não solicita offline_access. A prova não testa o SDK Expo, o BFF do Next.js ou a persistência em PostgreSQL.
+
+## Diagnóstico de login e logout
+
+O validador tolera até cinco segundos de adiantamento na emissão (iat). A expiração (exp) e o início de validade (nbf) continuam estritos. O teste de regressão reproduz a recusa anterior com três segundos de diferença. Essa diferença foi observada entre a máquina e o servidor, mas a causa dos dois erros iniciais não ficou registrada.
+
+A prova distingue falha de autorização, troca de código, indisponibilidade de chaves e rejeição do token sem expor dados do provedor. Apenas /result utiliza Referrer-Policy same-origin para o POST local de logout. O callback continua com no-referrer. O servidor recusa origens ausentes, nulas ou externas e sessões expiradas ou com falha. Reiniciar o processo invalida a sessão de teste local.

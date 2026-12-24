@@ -1,5 +1,6 @@
 import os
 import re
+import time
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Annotated
@@ -8,6 +9,8 @@ import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
+
+ISSUED_AT_SKEW_SECONDS = 5
 
 
 @dataclass(frozen=True)
@@ -55,8 +58,13 @@ def verify_token(token: str) -> Identity:
             algorithms=["RS256"],
             audience=audience,
             issuer=issuer,
+            leeway=ISSUED_AT_SKEW_SECONDS,
             options={"require": ["exp", "iat", "sub", "azp", "aud", "iss"]},
         )
+        # PyJWT applies leeway to every time claim. Keep exp and nbf strict.
+        now = time.time()
+        if int(claims["exp"]) <= now or ("nbf" in claims and int(claims["nbf"]) > now):
+            raise unauthorized()
     except jwt.PyJWKClientConnectionError:
         raise HTTPException(503, "AUTH_UNAVAILABLE") from None
     except (jwt.PyJWTError, TypeError, ValueError, OverflowError):

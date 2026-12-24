@@ -74,6 +74,25 @@ def test_clients(client: TestClient) -> None:
             assert verify_token(token(azp=azp)).subject == "auth0|1"
 
 
+def test_small_issuer_clock_skew(client: TestClient) -> None:
+    with patch("app.core.auth.PyJWKClient.get_signing_key_from_jwt") as lookup:
+        lookup.return_value.key = KEY.public_key()
+        assert verify_token(token(iat=int(time.time()) + 3)).subject == "auth0|1"
+
+
+@pytest.mark.parametrize("field,offset", [("iat", 30), ("nbf", 4), ("exp", -1)])
+def test_time_boundaries(client: TestClient, field: str, offset: int) -> None:
+    with patch("app.core.auth.PyJWKClient.get_signing_key_from_jwt") as lookup:
+        lookup.return_value.key = KEY.public_key()
+        bearer = token(**{field: int(time.time()) + offset})
+        assert (
+            client.get(
+                "/api/v1/me", headers={"Authorization": "Bearer " + bearer}
+            ).status_code
+            == 401
+        )
+
+
 def test_key_rotation(client: TestClient) -> None:
     public = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(KEY.public_key()))
     with patch(
