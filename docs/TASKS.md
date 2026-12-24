@@ -64,3 +64,9 @@
 - backend/app/core/auth.py tolera até 5 s apenas em iat, mantendo exp e nbf estritos. Falha 401 reproduzida com iat 3 s à frente. Os erros originais não tinham diagnóstico detalhado. backend/auth_probe.py passou a separar falhas sem exibir credenciais.
 - Primeiro POST de logout foi recusado pelo servidor local e a sessão permaneceu ativa. Ajustada a política de referência apenas em /result. Atualizados docs/AUTH0.md, tests/test_auth_probe.py e tests/test_identity.py. Sem migração. Ruff, formatação e mypy em 19 arquivos passaram. Pytest com PostgreSQL 17 temporário teve 26 aprovações. Banco encerrado.
 - Próxima ação em T02 é repetir a autorização após reinício da prova, testar Encerrar sessão de teste e confirmar o retorno /signed-out e o bloqueio de /result. Pendentes recuperação, expiração real, renovação, revogação e validação nos clientes finais.
+
+### 23/12/2026 · T02 · logout real confirmado
+
+- No navegador, com o código de a5d072e e uma nova autorização do FitHub Mobile, a prova exibiu “Login validado”. O botão “Encerrar sessão de teste” levou a /signed-out. Reabrir /result mostrou “Sessão ausente ou expirada”. Uma nova visita a /login exibiu o formulário do Auth0, sem reutilizar a sessão anterior.
+- Evidência restrita à prova local com o cliente nativo e o tenant de desenvolvimento. Nenhum token foi armazenado para uso após o logout. Não foi verificada revogação de tokens nem execução em Expo ou Next.js. Apenas docs/TASKS.md alterado nesta etapa, sem mudanças de código ou banco.
+- T02 permanece em andamento. Próxima ação é testar a recuperação de senha com conta de teste por e-mail e senha conforme docs/AUTH0.md. Depois validar expiração, renovação, revogação e os clientes finais.
