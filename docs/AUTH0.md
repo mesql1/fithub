@@ -38,3 +38,13 @@ Depois de ver “Login validado”, use “Encerrar sessão de teste” e confir
 O validador tolera até cinco segundos de adiantamento na emissão (iat). A expiração (exp) e o início de validade (nbf) continuam estritos. O teste de regressão reproduz a recusa anterior com três segundos de diferença. Essa diferença foi observada entre a máquina e o servidor, mas a causa dos dois erros iniciais não ficou registrada.
 
 A prova distingue falha de autorização, troca de código, indisponibilidade de chaves e rejeição do token sem expor dados do provedor. Apenas /result utiliza Referrer-Policy same-origin para o POST local de logout. O callback continua com no-referrer. O servidor recusa origens ausentes, nulas ou externas e sessões expiradas ou com falha. Reiniciar o processo invalida a sessão de teste local.
+
+## Prova de renovação, revogação e expiração
+
+Use uma conta descartável no cliente FitHub Mobile de desenvolvimento. A revogação pode afetar o grant de renovação dessa conta e desse cliente. O modo padrão da prova continua solicitando somente openid.
+
+1. Com autorização para alterar a API Dev, registrar o estado original. Para esta prova, o acesso offline foi temporariamente habilitado, com os prazos máximo e implícito/híbrido de access token em 120 segundos.
+2. Em backend, iniciar `uv run --locked --env-file .env python auth_probe.py --token-lifecycle` e abrir `http://127.0.0.1:8765/login`. Autorizar usando a conta de teste. O Auth0 recebe openid e offline_access.
+3. Confirmar que o backend aceitou o token renovado para a mesma identidade. A prova revoga o refresh token vigente, incluindo o substituto quando há rotação, e espera invalid_grant na próxima tentativa de renovação.
+4. Na página de resultado, aguardar a expiração indicada e recarregar na mesma aba. Conferir se o validador do backend respondeu 401. Os tokens ficam em memória durante a prova. Encerrar a sessão e o processo após a verificação.
+5. Restaurar a configuração anterior da FitHub API Dev. Desligar o acesso offline e restaurar 86400 segundos para o prazo máximo e 7200 para o implícito/híbrido. Confirmar as configurações após salvar.

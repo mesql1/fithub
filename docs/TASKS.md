@@ -99,3 +99,9 @@
 
 - Emissão e entrega de um novo link de teste confirmadas. O link aguarda os cinco dias de validade sem uso. A recusa pelo Auth0 ainda precisa ser verificada para concluir RF-003.
 - Alteração restrita a este registro. Os testes de tokens reais podem continuar enquanto o prazo transcorre.
+
+### T02 · prova de ciclo de vida dos tokens
+
+- Criado o modo optativo --token-lifecycle em backend/auth_probe.py. Valida o novo token para a mesma identidade, revoga o refresh token vigente, confere invalid_grant e verifica o access token novamente após expiração. O modo padrão segue disponível.
+- O painel confirmou a configuração temporária aprovada na API Dev. Acesso offline habilitado e ambos os prazos de access token ajustados a 120 s. Ao concluir, restaurar acesso offline desligado, prazo máximo de 86400 s e prazo implícito/híbrido de 7200 s, conforme AUTH0.md.
+- Ruff e mypy aprovados. Pytest local sem banco teve 26 aprovações e um teste de PostgreSQL pulado. A sequência nova usou respostas simuladas. A validação no tenant aguarda login interativo com a conta de teste.

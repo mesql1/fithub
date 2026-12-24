@@ -1,10 +1,14 @@
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
+import jwt
 import pytest
+from authlib.common.errors import OAuthError
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from requests import Response
 
+from app.core.auth import Identity
 from auth_probe import ORIGIN, create_probe
 
 
@@ -121,3 +125,75 @@ def test_safe_validation_error(
     assert client.post("/logout", headers={"origin": ORIGIN}).status_code == 400
     output = response.text + capsys.readouterr().out
     assert "private-detail" not in output and "test-only" not in output
+
+
+def test_real_probe_sequence_with_simulated_provider(
+    client: TestClient,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with TestClient(
+        create_probe(token_lifecycle=True), base_url=ORIGIN, follow_redirects=False
+    ) as lifecycle:
+        start = lifecycle.get("/login")
+        params = parse_qs(urlsplit(start.headers["location"]).query)
+        assert params["scope"] == ["openid offline_access"]
+        principal = Identity("https://tenant.example.com/", "test-user")
+        renewed = jwt.encode({"exp": 1200}, "", algorithm="none")
+        reply = Response()
+        reply.status_code = 200
+        with (
+            patch("auth_probe.time", return_value=1100) as clock,
+            patch(
+                "auth_probe.verify_token",
+                side_effect=[principal, principal, HTTPException(401)],
+            ) as validate,
+            patch(
+                "auth_probe.OAuth2Session.fetch_token",
+                return_value={
+                    "access_token": "access-initial",
+                    "refresh_token": "refresh-initial",
+                },
+            ),
+            patch(
+                "auth_probe.OAuth2Session.refresh_token",
+                side_effect=[
+                    {"access_token": renewed, "refresh_token": "refresh-rotated"},
+                    OAuthError(error="invalid_grant"),
+                ],
+            ) as refresh,
+            patch(
+                "auth_probe.OAuth2Session.revoke_token", return_value=reply
+            ) as revoke,
+        ):
+            assert (
+                lifecycle.get(
+                    "/callback", params={"code": "code", "state": params["state"][0]}
+                ).status_code
+                == 303
+            )
+            before = lifecycle.get("/result")
+            assert "invalid_grant" in before.text
+            assert "100 s" in before.text
+            clock.return_value = 1201
+            after = lifecycle.get("/result")
+            assert "após a expiração (401)" in after.text
+            assert lifecycle.get("/result").text == after.text
+            assert [
+                call.kwargs["refresh_token"] for call in refresh.call_args_list
+            ] == ["refresh-initial", "refresh-rotated"]
+            assert revoke.call_args.kwargs["token"] == "refresh-rotated"
+            assert [call.args[0] for call in validate.call_args_list] == [
+                "access-initial",
+                renewed,
+                renewed,
+            ]
+            combined = before.text + after.text + capsys.readouterr().out
+            assert not any(
+                value in combined
+                for value in (
+                    renewed,
+                    "refresh-rotated",
+                    "refresh-initial",
+                    "access-initial",
+                )
+            )
