@@ -48,3 +48,12 @@ Use uma conta descartável no cliente FitHub Mobile de desenvolvimento. A revoga
 3. Confirmar que o backend aceitou o token renovado para a mesma identidade. A prova revoga o refresh token vigente, incluindo o substituto quando há rotação, e espera invalid_grant na próxima tentativa de renovação.
 4. Na página de resultado, aguardar a expiração indicada e recarregar na mesma aba. Conferir se o validador do backend respondeu 401. Os tokens ficam em memória durante a prova. Encerrar a sessão e o processo após a verificação.
 5. Restaurar a configuração anterior da FitHub API Dev. Desligar o acesso offline e restaurar 86400 segundos para o prazo máximo e 7200 para o implícito/híbrido. Confirmar as configurações após salvar.
+
+## Prova Next.js da T02
+
+O projeto em `spikes/next-auth0` verifica a sessão web e a consulta privada ao perfil. Ele usa o SDK oficial com App Router e Proxy do Next.js 16. O segredo do cliente e a chave de sessão pertencem a `.env.local`. O navegador recebe a sessão do SDK. A leitura do access token e a chamada tipada a `GET /api/v1/me` ficam no servidor Next.js.
+
+- FitHub Web → URLs no Auth0. Callback `http://127.0.0.1:3000/auth/callback` e retorno de logout `http://127.0.0.1:3000/`.
+- Preencher `.env.local` com base em `.env.example`. `AUTH0_DOMAIN` é o hostname do tenant e `AUTH0_CLIENT_ID` é o ID do FitHub Web. Copiar `AUTH0_CLIENT_SECRET` do painel diretamente para o arquivo local. Gerar `AUTH0_SECRET` aleatório de 32 bytes representado em hexadecimal. Manter `APP_BASE_URL` e os endereços cadastrados com o mesmo host e porta.
+- Iniciar o FastAPI com `backend/.env` e um PostgreSQL local migrado, conforme o README. Em `spikes/next-auth0`, executar `pnpm install --frozen-lockfile` e `pnpm dev`. Abrir `http://127.0.0.1:3000/identity`, entrar com a conta de teste e conferir a volta à página protegida. A API retorna 200 se existe perfil interno ou 404 PROFILE_NOT_FOUND se o token foi aceito e ainda falta o perfil.
+- Para revisar a prova, executar `pnpm generate:api`, conferir o arquivo gerado, e rodar `pnpm typecheck`, `pnpm build` e `pnpm test`. A verificação automatizada cobre a página inicial, o redirecionamento anônimo e a ausência do endpoint de token no navegador. Login real e logout são verificados separadamente.

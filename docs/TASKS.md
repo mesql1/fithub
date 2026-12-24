@@ -111,3 +111,10 @@
 - Prova c1ce64c executada com o cliente FitHub Mobile real. O backend aceitou o access token renovado para a mesma identidade. Após revogar o refresh token vigente, o Auth0 recusou a renovação com invalid_grant. Após vencer o access token, o validador do backend devolveu 401. O logout retornou para /signed-out.
 - Configuração original da FitHub API Dev restaurada e verificada após recarregar o painel. Acesso offline desligado, validade máxima de 86400 s e validade implícita/híbrida de 7200 s.
 - A CI de c1ce64c passou. Neste registro, apenas documentação. Ainda faltam a evidência de recusa do link de recuperação expirado e a integração nos clientes finais. A prova no navegador usou o cliente nativo do Auth0.
+
+### T02 · prova Next.js preparada
+
+- Adicionada prova isolada em spikes/next-auth0, com Next.js 16.5.3, SDK Auth0 4.35.0, lockfile e cliente tipado a partir de backend/openapi.json. A rota de identidade exige sessão web e encaminha o access token ao FastAPI no servidor. O endpoint de token do SDK foi desabilitado.
+- Callback e retorno de logout locais do FitHub Web confirmados no painel após salvar. Preparado .env.local ignorado pelo Git com as configurações públicas e chave de sessão aleatória. O segredo do cliente web precisa ser inserido localmente para a troca de código real.
+- Geração OpenAPI, TypeScript, build e verificação de acesso anônimo passaram no Windows. Adicionada CI da prova web. O build com configuração parcial do Auth0 avisa sobre os campos ausentes. Não houve alteração no banco nem no backend.
+- Próxima ação é preencher o segredo do cliente, iniciar FastAPI com PostgreSQL e validar login, consulta ao perfil e logout reais no Next.js. Expo segue pendente de ambiente nativo para testar o SDK no Android ou iOS.

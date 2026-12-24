@@ -1,0 +1,24 @@
+html {
+  color-scheme: dark;
+  background: #101418;
+  color: #f4f7fa;
+  font: 100%/1.5 system-ui, sans-serif;
+}
+
+main {
+  margin: 12vh auto;
+  max-width: 36rem;
+  padding: 0 1.5rem;
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: #70e1b5;
+}
+
+a:focus-visible {
+  outline: 2px solid #91c7ff;
+  outline-offset: 4px;
+}
