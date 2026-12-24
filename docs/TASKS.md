@@ -94,3 +94,8 @@
 - Confirmado no painel Auth0 de desenvolvimento em Branding → Email Templates → Change Password (Link). O campo URL Lifetime mostra 432000 segundos (5 dias). Configuração consultada sem alteração.
 - Para testar RF-003, solicitar um link novo na conta de teste, registrar o horário de recebimento e guardar o link sem uso. Após cinco dias completos, abrir o link e verificar se o Auth0 o recusa. Evitar emitir outro link nesse intervalo, pois isso pode invalidar o anterior e confundir o resultado.
 - Expiração de link ainda pendente de evidência. Alteração restrita a este registro.
+
+### T02 · teste de expiração iniciado
+
+- Emissão e entrega de um novo link de teste confirmadas. O link aguarda os cinco dias de validade sem uso. A recusa pelo Auth0 ainda precisa ser verificada para concluir RF-003.
+- Alteração restrita a este registro. Os testes de tokens reais podem continuar enquanto o prazo transcorre.
