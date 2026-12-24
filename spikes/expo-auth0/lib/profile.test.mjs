@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { apiOrigin, profileStatus } from "./profile.ts";
+
+delete process.env.EXPO_PUBLIC_API_ORIGIN;
+
+test("only loopback by default or an explicit HTTPS origin", () => {
+  assert.equal(apiOrigin("https://api.example.org"), "https://api.example.org");
+  for (const value of ["http://192.168.0.1", "https://example.org/path", "https://user@example.org"]) {
+    assert.throws(() => apiOrigin(value));
+  }
+});
+
+for (const [status, code, expected] of [
+  [200, undefined, "found"],
+  [404, "PROFILE_NOT_FOUND", "missing"],
+  [404, "NOT_FOUND", "failed"],
+  [401, "INVALID_TOKEN", "denied"],
+  [403, "FORBIDDEN", "denied"],
+  [503, "UNAVAILABLE", "failed"],
+]) {
+  test(`GET /me ${status} ${code ?? ""}`, async () => {
+    let request;
+    const result = await profileStatus("test-only", async (input) => {
+      request = input;
+      return Response.json({ code }, { status });
+    });
+    assert.equal(request.method, "GET");
+    assert.equal(request.url, "http://127.0.0.1:8000/api/v1/me");
+    assert.equal(request.headers.get("Authorization"), "Bearer test-only");
+    assert.equal(result, expected);
+  });
+}
+
+test("network errors do not expose details", async () => {
+  assert.equal(await profileStatus("test-only", async () => {
+    throw new Error("private");
+  }), "failed");
+});

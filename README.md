@@ -88,3 +88,7 @@ Leia [AGENTS.md](AGENTS.md), o [registro de tarefas](docs/TASKS.md) e as [decis�
 ## Prova de login da T02
 
 Em backend, com o .env de desenvolvimento configurado e o uv disponível, execute `uv run --locked --env-file .env python auth_probe.py`. Abra [o login local](http://127.0.0.1:8765/login) e siga [o roteiro de identidade](docs/AUTH0.md). Encerre o processo com Ctrl+C.
+
+## Prova Expo da T02
+
+Em `spikes/expo-auth0`, com Node 24 e pnpm 11.25.0, execute `pnpm install --frozen-lockfile`, `pnpm peers check`, `pnpm typecheck`, `pnpm test` e `pnpm bundle`. Os testes usam respostas simuladas e o último comando gera os pacotes JavaScript para Android e iOS. Para entrar pelo SDK, siga o [roteiro mobile](docs/AUTH0.md#prova-expo-da-t02).

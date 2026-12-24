@@ -127,3 +127,10 @@
 - Login real no FitHub Web com Auth0 e retorno a /identity confirmados. No Next.js autenticado, GET /api/v1/me via servidor retornou 404 PROFILE_NOT_FOUND. A API aceitou o access token e a conta de teste ainda não possuía perfil interno. A prova não criou perfil.
 - Logout retornou à página inicial. Nova visita direta a /identity voltou ao formulário de login do Auth0. O teste automatizado já verificava o bloqueio da rota anônima e a ausência de /auth/access-token.
 - CIs web e backend aprovadas em 9651dac. Esta alteração registra evidência manual, sem mudança de código. T02 segue aberta para a prova nativa do Expo e para a recusa do link de recuperação expirado.
+
+### T02 · prova móvel preparada
+
+- Criado spikes/expo-auth0 com Expo 58, React Native 0.88.2, react-native-auth0 6.2.1 e configuração pública de desenvolvimento. README e AUTH0 documentam execução. Workflow mobile-auth-probe verifica exports e prebuild por plataforma e compila Android debug x86_64.
+- A prova importa apenas os tipos gerados na prova web. Os arquivos gerados eram idênticos. O gerador 7.13.0 requer TypeScript 5 e o Expo recomenda 6.0.3. Manter geração única até o workspace da T03.
+- No Windows passaram instalação congelada, checagem de dependências, TypeScript, 8 testes simulados e exportação Android e iOS. Prebuild Android e conferência do callback no manifesto passaram. Sem JDK ou SDK Android configurados. Sem alteração no backend, no tenant ou em dados.
+- Próxima ação é definir o ambiente para login real, cadastrar retornos específicos da plataforma no cliente de desenvolvimento e verificar login, GET /me e logout. T02 ainda aguarda a recusa do link expirado.

@@ -1,0 +1,26 @@
+{
+  "name": "fithub-expo-auth0-probe",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "android": "expo run:android",
+    "bundle": "expo export --platform all",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test lib/profile.test.mjs"
+  },
+  "dependencies": {
+    "expo": "58.1.5",
+    "expo-build-properties": "58.0.12",
+    "openapi-fetch": "0.17.0",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-auth0": "6.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "typescript": "6.0.3"
+  }
+}
