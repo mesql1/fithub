@@ -92,3 +92,44 @@ Em backend, com o .env de desenvolvimento configurado e o uv disponível, execut
 ## Prova Expo da T02
 
 Em `spikes/expo-auth0`, com Node 24 e pnpm 11.25.0, execute `pnpm install --frozen-lockfile`, `pnpm peers check`, `pnpm typecheck`, `pnpm test` e `pnpm bundle`. Os testes usam respostas simuladas e o último comando gera os pacotes JavaScript para Android e iOS. Para entrar pelo SDK, siga o [roteiro mobile](docs/AUTH0.md#prova-expo-da-t02).
+
+### Android no Windows
+
+A prova usa um AVD x86_64 com Google APIs e navegador, JDK 21, SDK 37, Build Tools 37.0.0, NDK 27.1.12297006 e CMake 3.22.1. O nome do AVD é local. No ambiente já preparado, carregue `. F:\FitHubTools\environment.ps1` em cada PowerShell. Em outra máquina configure JAVA_HOME, ANDROID_HOME e PATH conforme a instalação. O script local fica fora do repositório.
+
+Para criar o dispositivo uma única vez, com a imagem API 35 instalada, execute no PowerShell:
+
+```powershell
+'no' | avdmanager.bat create avd -n FitHub35 -k 'system-images;android-35;google_apis;x86_64' -d pixel_5
+```
+
+Confira a aceleração e inicie o emulador com a porta 5554 livre.
+
+```powershell
+emulator.exe -accel-check
+emulator.exe -avd FitHub35 -port 5554 -no-snapshot -no-audio -no-boot-anim -camera-back none -camera-front none -gpu auto
+```
+
+Com a API de teste em execução, use um segundo PowerShell na pasta `spikes/expo-auth0`. Prefira um checkout com caminho curto. A configuração hoisted do pnpm evita caminhos aninhados que excederam o limite do Ninja. Confira o serial com `adb.exe devices` antes de executar os comandos.
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm exec expo prebuild --platform android --no-install
+adb.exe -s emulator-5554 reverse tcp:8000 tcp:8000
+adb.exe -s emulator-5554 reverse tcp:8081 tcp:8081
+Push-Location android
+$env:NODE_ENV = 'development'
+gradle.bat :app:assembleDebug -PreactNativeArchitectures=x86_64 --max-workers=2 --console=plain
+Pop-Location
+adb.exe -s emulator-5554 install -r android/app/build/outputs/apk/debug/app-debug.apk
+pnpm exec expo start --localhost --port 8081 --max-workers 2
+```
+
+Abra o app em outro terminal com `adb.exe -s emulator-5554 shell am start -W -n test.fithub.identity/.MainActivity`. Se o Metro responder 403 para 10.0.2.2, use 127.0.0.1:8081 como servidor de depuração. Em uma instalação nova do APK de teste, sem preferências existentes, o comando abaixo cria apenas essa configuração e reinicia o app. Se já houver preferências, use o menu de desenvolvimento para preservar as demais.
+
+```powershell
+adb.exe -s emulator-5554 shell am force-stop test.fithub.identity
+'<map><string name="debug_http_host">127.0.0.1:8081</string></map>' | adb.exe -s emulator-5554 shell "run-as test.fithub.identity sh -c 'mkdir -p shared_prefs && set -C && cat > shared_prefs/test.fithub.identity_preferences.xml'"
+if($LASTEXITCODE){throw 'Preferências existentes preservadas'}
+adb.exe -s emulator-5554 shell am start -W -n test.fithub.identity/.MainActivity
+```

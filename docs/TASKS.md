@@ -140,3 +140,10 @@
 - No commit ff7e725, backend e compilação Android debug x86_64 passaram no GitHub Actions. A primeira execução macOS foi cancelada. Solicitada nova execução de iOS. A exportação local não comprova login no aparelho.
 - Validados Java 21 (Corretto 21.0.13.1) e Gradle 9.4.1 com arquivos conferidos por SHA-256 e execução de java -version e gradle --version. Ferramentas e script environment.ps1 locais em FitHubTools, fora do Git e sem alterações globais no PATH.
 - A CI Android usou compileSdk 37, build-tools 37.0.0, NDK 27.1.12297006 e CMake 3.22.1. Próxima ação é concluir o aceite da licença do Android SDK, preparar o emulador e testar a integração Auth0 no dispositivo. Sem alterações na aplicação ou no tenant.
+
+### T02 · aplicativo Android iniciado no emulador
+
+- Instalados os componentes do SDK Android e criado FitHub35 (API 35, Google APIs, x86_64). WHPX operacional, boot confirmado após reinício e Chrome disponível. O Auth0 confirmou os retornos Android de login e logout. Documentados em AUTH0 e README.
+- O PowerShell dividiu um argumento opcional do Gradle, removido na repetição. Em seguida o Ninja rejeitou o caminho gerado para RNAuth0Spec acima de 260 caracteres. Alterado spikes/expo-auth0/pnpm-workspace.yaml para nodeLinker hoisted. Em cópia local ignorada .tools/mobile com o mesmo código e lockfile, instalação congelada, peers, TypeScript, 8 testes, prebuild e assembleDebug passaram (198 tarefas). APK instalado. A cópia de teste não acompanha edições futuras automaticamente.
+- FastAPI e PostgreSQL de teste iniciados com Alembic. GET /health retornou 200 pelo próprio emulador. Metro recusou 10.0.2.2 com 403 e respondeu 200 pelo ADB em 127.0.0.1. Após configurar debug_http_host no APK de teste, o app mostrou Identidade · Mobile e Entrar com Auth0.
+- A segunda execução macOS da CI anterior foi cancelada. Próxima ação é validar no emulador o login interativo, GET /me e logout. A recusa do link expirado e a validação no iOS seguem pendentes.

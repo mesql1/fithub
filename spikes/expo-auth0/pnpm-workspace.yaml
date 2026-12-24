@@ -1,2 +1,4 @@
 allowBuilds:
   browser-tabs-lock: false
+# Keep generated Android C++ paths below the Windows Ninja limit.
+nodeLinker: hoisted
