@@ -105,3 +105,9 @@
 - Criado o modo optativo --token-lifecycle em backend/auth_probe.py. Valida o novo token para a mesma identidade, revoga o refresh token vigente, confere invalid_grant e verifica o access token novamente após expiração. O modo padrão segue disponível.
 - O painel confirmou a configuração temporária aprovada na API Dev. Acesso offline habilitado e ambos os prazos de access token ajustados a 120 s. Ao concluir, restaurar acesso offline desligado, prazo máximo de 86400 s e prazo implícito/híbrido de 7200 s, conforme AUTH0.md.
 - Ruff e mypy aprovados. Pytest local sem banco teve 26 aprovações e um teste de PostgreSQL pulado. A sequência nova usou respostas simuladas. A validação no tenant aguarda login interativo com a conta de teste.
+
+### T02 · ciclo de vida dos tokens validado no Auth0
+
+- Prova c1ce64c executada com o cliente FitHub Mobile real. O backend aceitou o access token renovado para a mesma identidade. Após revogar o refresh token vigente, o Auth0 recusou a renovação com invalid_grant. Após vencer o access token, o validador do backend devolveu 401. O logout retornou para /signed-out.
+- Configuração original da FitHub API Dev restaurada e verificada após recarregar o painel. Acesso offline desligado, validade máxima de 86400 s e validade implícita/híbrida de 7200 s.
+- A CI de c1ce64c passou. Neste registro, apenas documentação. Ainda faltam a evidência de recusa do link de recuperação expirado e a integração nos clientes finais. A prova no navegador usou o cliente nativo do Auth0.
