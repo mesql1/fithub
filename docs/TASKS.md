@@ -160,3 +160,9 @@
 - PostgreSQL real em fithub_test, revisão 12ac3f2933c9. Tokens de teste assinados localmente e resolução de chave simulada. Nenhuma conta externa criada ou modificada. Zero usuários e vínculos antes e depois da suíte. Sem mudança na API, no esquema ou na arquitetura.
 - Ruff check e format --check, mypy, alembic check e 28 testes passaram no Windows. README atualizado com o comando de execução dos dois testes de perfil.
 - Próxima ação é revisar a matriz de aceite RF-001 a RF-005 e o ADR-007 antes da T03. O teste do perfil com tokens locais não valida edição pelas interfaces finais. Permanecem pendentes o link de recuperação expirado e o teste nativo iOS.
+
+### 24/12/2026 · Licença MIT do repositório
+
+- Revisados os documentos versionados e confirmado no GitHub que a `main` pública correspondia ao commit `31a5531` e não declarava uma licença. Adicionados o texto padrão da MIT na raiz, o resumo de permissões e obrigações no README e o registro de escopo no ADR-020.
+- Conferidos o texto com o modelo MIT da API do GitHub e os caminhos e referências da documentação. Alteração documental.
+- Próxima ação funcional em T02 é revisar a matriz de aceite RF-001 a RF-005 e o ADR-007. A política para planos e mídias de usuários segue prevista na RN-42 e no ADR-009.

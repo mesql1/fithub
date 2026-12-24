@@ -57,3 +57,9 @@ A preferência de hospedagem é uma VPS Hostinger para web e API com Docker Comp
 Aceita para o backend local da T02. O ADR-007 permanece em validação. O primeiro acesso autenticado pode ocorrer antes da escolha do handle. GET /me não cria dados. POST /me cria usuário e vínculo na mesma transação com chave de idempotência, em vez de inventar um nome a partir de e-mail ou sub. Um conflito de unicidade reverte a transação. Repetições válidas devolvem o perfil atual, evitando guardar uma segunda cópia de dados pessoais. A migration inicial pode ser revertida apenas em ambiente descartável sem dados a preservar.
 
 Os dois clientes devem usar identificadores distintos e a API tem audience própria. O validador pressupõe o perfil Auth0 com azp. Revisar a configuração com tokens reais conforme AUTH0.md. A identidade simulada fica restrita aos testes. Evidências locais em TASKS.
+
+## ADR-020 · Licença MIT do repositório (24/12/2026)
+
+Aceita a pedido do responsável pelo projeto. O repositório público não tinha uma licença declarada. Adotamos a MIT para o código e a documentação próprios do FitHub, conforme o [texto na raiz](../LICENSE), com `Copyright (c) 2026 mesql1`. A escolha permite reutilização comercial e privada sem exigir publicação das modificações, desde que se preserve o aviso de copyright e de permissão nas cópias integrais ou substanciais.
+
+Dependências e materiais de terceiros seguem suas próprias licenças. A adoção da MIT no repositório não concede direitos sobre a marca ou sobre planos, mídias e outros dados de usuários. A definição da política de licenciamento do conteúdo publicado no aplicativo continua prevista na RN-42 e no ADR-009.

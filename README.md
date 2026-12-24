@@ -2,6 +2,12 @@
 
 API de planos de musculação. O endpoint `GET /health` e a documentação automática continuam disponíveis sem banco ou credenciais. O perfil privado exige PostgreSQL e um access token do Auth0.
 
+## Licença
+
+O código e a documentação próprios deste repositório são distribuídos sob a [licença MIT](LICENSE). Ela permite usar, modificar e redistribuir o software, inclusive comercialmente, sem exigir a publicação das modificações. Inclua o aviso de copyright e o texto da licença em cópias integrais ou em partes substanciais do software. O software é fornecido como está, sem garantias, com a limitação de responsabilidade descrita na licença.
+
+As dependências e os materiais de terceiros seguem suas respectivas licenças. Serviços externos, como o Auth0, seguem seus próprios termos. A licença MIT deste repositório não concede direitos sobre marcas, dados, planos ou mídias de usuários. As regras de visibilidade e cópia de planos no aplicativo estão nas [regras de negócio](docs/BUSINESS_RULES.md).
+
 ## Rodar no Windows
 
 Na raiz desta instalação, use o ambiente já preparado.
