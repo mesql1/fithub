@@ -121,3 +121,9 @@
 
 - CIs web e backend aprovadas em 6b93396 após ajustar a revisão do checkout web. A prova também desativa a geração automática de AGENTS.md do Next.js, preservando as instruções mantidas na raiz.
 - Configuração confidencial preenchida localmente. PostgreSQL descartável e FastAPI iniciados, migration aplicada e /health respondeu 200. GET /identity sem sessão redirecionou ao Auth0 com PKCE S256 e callback web esperado. Troca do código, consulta autenticada e logout aguardam login interativo.
+
+### T02 · autenticação web validada
+
+- Login real no FitHub Web com Auth0 e retorno a /identity confirmados. No Next.js autenticado, GET /api/v1/me via servidor retornou 404 PROFILE_NOT_FOUND. A API aceitou o access token e a conta de teste ainda não possuía perfil interno. A prova não criou perfil.
+- Logout retornou à página inicial. Nova visita direta a /identity voltou ao formulário de login do Auth0. O teste automatizado já verificava o bloqueio da rota anônima e a ausência de /auth/access-token.
+- CIs web e backend aprovadas em 9651dac. Esta alteração registra evidência manual, sem mudança de código. T02 segue aberta para a prova nativa do Expo e para a recusa do link de recuperação expirado.
