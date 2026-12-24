@@ -88,3 +88,9 @@
 - O responsável reabriu o mesmo link após redefinir a senha. O Auth0 informou que o link era inválido por já ter sido usado. Caso de uso único de RF-003 validado manualmente.
 - Para verificar a expiração, consultar o prazo do modelo Change Password no Auth0. Solicitar um link novo, deixá-lo sem uso até passar o prazo e verificar se a página recusa a abertura. O teste de expiração e as verificações de tokens reais e dos clientes finais continuam pendentes.
 - Alteração restrita a este registro de evidência.
+
+### 23/12/2026 · T02 · prazo do link de recuperação
+
+- Confirmado no painel Auth0 de desenvolvimento em Branding → Email Templates → Change Password (Link). O campo URL Lifetime mostra 432000 segundos (5 dias). Configuração consultada sem alteração.
+- Para testar RF-003, solicitar um link novo na conta de teste, registrar o horário de recebimento e guardar o link sem uso. Após cinco dias completos, abrir o link e verificar se o Auth0 o recusa. Evitar emitir outro link nesse intervalo, pois isso pode invalidar o anterior e confundir o resultado.
+- Expiração de link ainda pendente de evidência. Alteração restrita a este registro.
