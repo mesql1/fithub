@@ -134,3 +134,9 @@
 - A prova importa apenas os tipos gerados na prova web. Os arquivos gerados eram idênticos. O gerador 7.13.0 requer TypeScript 5 e o Expo recomenda 6.0.3. Manter geração única até o workspace da T03.
 - No Windows passaram instalação congelada, checagem de dependências, TypeScript, 8 testes simulados e exportação Android e iOS. Prebuild Android e conferência do callback no manifesto passaram. Sem JDK ou SDK Android configurados. Sem alteração no backend, no tenant ou em dados.
 - Próxima ação é definir o ambiente para login real, cadastrar retornos específicos da plataforma no cliente de desenvolvimento e verificar login, GET /me e logout. T02 ainda aguarda a recusa do link expirado.
+
+### T02 · preparação do ambiente Android no Windows
+
+- No commit ff7e725, backend e compilação Android debug x86_64 passaram no GitHub Actions. A primeira execução macOS foi cancelada. Solicitada nova execução de iOS. A exportação local não comprova login no aparelho.
+- Validados Java 21 (Corretto 21.0.13.1) e Gradle 9.4.1 com arquivos conferidos por SHA-256 e execução de java -version e gradle --version. Ferramentas e script environment.ps1 locais em FitHubTools, fora do Git e sem alterações globais no PATH.
+- A CI Android usou compileSdk 37, build-tools 37.0.0, NDK 27.1.12297006 e CMake 3.22.1. Próxima ação é concluir o aceite da licença do Android SDK, preparar o emulador e testar a integração Auth0 no dispositivo. Sem alterações na aplicação ou no tenant.
