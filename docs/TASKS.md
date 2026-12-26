@@ -276,3 +276,8 @@
 
 - O SDK nativo reutilizou a sessão do provedor e pediu autorização do FitHub Mobile. Após o consentimento, o aplicativo mostrou Perfil encontrado e a bio previamente salva. A tela corresponde à resposta 200 da API com ID de perfil. Ao sair, o app exibiu Sessão encerrada e retirou os dados do perfil.
 - Teste manual em Android 15. Registro limitado a TASKS.md. Falta o cenário de bloqueio com novo alias pendente e posterior confirmação no Android.
+
+### T02 · RN-45 · bloqueio no Android antes da confirmação
+
+- Após o cadastro de um novo alias relatado pelo titular, o FitHub35 exibiu a orientação de confirmação. Ao tocar em Consultar novamente, a tela passou por Aguarde e voltou à mesma orientação, sem dados do perfil. O cliente exibe essa mensagem para 403 EMAIL_VERIFICATION_REQUIRED.
+- Prova manual de leitura em Android 15. Apenas TASKS.md atualizado. Próxima ação é confirmar o endereço, encerrar a sessão móvel e entrar novamente com o mesmo alias. Espera-se 404 PROFILE_NOT_FOUND para a conta ainda sem perfil.
