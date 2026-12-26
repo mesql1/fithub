@@ -9,7 +9,7 @@ Em 23/12/2026 foram criados FitHub API Dev (audience `https://api.fithub.test`, 
 O arquivo local backend/.env contém o emissor e os identificadores dos dois clientes. Para reproduzir em outro ambiente, siga as instruções abaixo. Mantenha dados do tenant fora do repositório.
 
 1. Em um tenant de desenvolvimento, registrar uma API com identificador próprio e RS256. Usar o perfil de access token Auth0 que inclui azp. Verificar o formato emitido antes de integrar outro perfil de token.
-2. Criar dois clientes diferentes. Para [Next.js](https://auth0.com/docs/quickstart/webapp/nextjs), usar Regular Web Application com sessão no servidor. Para [Expo](https://auth0.com/docs/quickstart/native/react-native), usar Native com Authorization Code e PKCE sem segredo no aplicativo. Registrar URLs exatas de callback e logout de cada cliente quando definidas. Não usar curingas.
+2. Criar dois clientes diferentes. Para [Next.js](https://auth0.com/docs/quickstart/webapp/nextjs), usar Regular Web Application com leitura de sessão no servidor. Para [Expo](https://auth0.com/docs/quickstart/native/react-native), usar Native com Authorization Code e PKCE sem segredo no aplicativo. Registrar URLs exatas de callback e logout de cada cliente quando definidas. Não usar curingas.
 3. Em backend/.env, definir AUTH0_ISSUER com HTTPS e barra final, AUTH0_AUDIENCE com o identificador da API e AUTH0_WEB_CLIENT_ID e AUTH0_MOBILE_CLIENT_ID com os IDs dos clientes. O backend não precisa dos segredos dos clientes para [validar o token](https://auth0.com/docs/secure/tokens/access-tokens/validate-access-tokens).
 4. Vincular a [Action de verificação](../infra/auth0/verified-email.js) ao gatilho Post Login e aplicar. Para outro ambiente, ajustar o filtro de audiência da Action e manter o nome da claim alinhado com o FastAPI. Emitir novo token após a mudança.
 5. Usar Universal Login com duas contas de teste. Conferir cadastro, verificação de e-mail conforme política do tenant, login e retorno ao destino interno. Solicitar audience da API. Usar access token em Authorization Bearer. Não registrar tokens, senhas, cookies ou links de recuperação no repositório.
@@ -52,7 +52,7 @@ Use uma conta descartável no cliente FitHub Mobile de desenvolvimento. A revoga
 
 ## Prova Next.js da T02
 
-O projeto em `spikes/next-auth0` verifica a sessão web e a consulta privada ao perfil. Ele usa o SDK oficial com App Router e Proxy do Next.js 16. O segredo do cliente e a chave de sessão pertencem a `.env.local`. O navegador recebe a sessão do SDK. A leitura do access token e a chamada tipada a `GET /api/v1/me` ficam no servidor Next.js.
+O projeto em `spikes/next-auth0` verifica a sessão web e a consulta privada ao perfil. Ele usa o SDK oficial com App Router e Proxy do Next.js 16. O segredo do cliente e a chave de sessão pertencem a `.env.local`. O navegador recebe a sessão em cookie criptografado do SDK. A prova usa o armazenamento padrão sem configurar sessionStore. A leitura do access token e a chamada tipada a `GET /api/v1/me` ficam no servidor Next.js.
 
 - FitHub Web → URLs no Auth0. Callback `http://127.0.0.1:3000/auth/callback` e retorno de logout `http://127.0.0.1:3000/`.
 - Preencher `.env.local` com base em `.env.example`. `AUTH0_DOMAIN` é o hostname do tenant e `AUTH0_CLIENT_ID` é o ID do FitHub Web. Copiar `AUTH0_CLIENT_SECRET` do painel diretamente para o arquivo local. Gerar `AUTH0_SECRET` aleatório de 32 bytes representado em hexadecimal. Manter `APP_BASE_URL` e os endereços cadastrados com o mesmo host e porta.

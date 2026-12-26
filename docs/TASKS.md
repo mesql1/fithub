@@ -286,3 +286,8 @@
 
 - O titular confirmou o e-mail do novo cadastro. Verificação manual no FitHub35 antes e depois de tocar em Consultar novamente mostrou Token aceito e 404 PROFILE_NOT_FOUND. O cliente exige esse status e código para exibir a mensagem. Comparação com o bloqueio registrado em a771b84 concluída.
 - Atualizados AUTH0.md e TASKS.md. Próxima prova é verificar o link reservado de recuperação após cinco dias completos desde a emissão. A prova nativa em iOS segue pendente.
+
+### 26/12/2026 · auditoria da T02
+
+- [Relatório](AUDIT_T02.md) sobre f60fda9. Aceite parcial. Corrigida a descrição do armazenamento da sessão web em AUTH0 e DECISIONS. Revisão de código, 57 testes locais aprovados, Ruff, mypy, TypeScript, geração de tipos e ciclo completo de migração em banco isolado.
+- Próxima ação é corrigir a divergência de null nos cinco campos de Edit e proteger o contrato com testes. Conferir o link de recuperação após cinco dias completos. T03 depende de aceite da T02. Prova iOS separada. Planejar falha de logout mobile, restauração, renovação automática e bloqueio individual conforme o relatório.

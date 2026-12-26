@@ -66,7 +66,7 @@ Dependências e materiais de terceiros seguem suas próprias licenças. A adoç�
 
 ## ADR-007 · Revisão da prova de identidade (25/12/2026)
 
-Auth0 permanece escolhido e a validação continua parcial. As provas confirmaram Next.js com sessão no servidor, Expo Android com cliente nativo e FastAPI como responsável pela autorização. A prova de revogação utilizou o cliente nativo via Python com configuração temporária. Não há evidência de renovação automática nos aplicativos finais. Custos e configuração de produção continuam em aberto.
+Auth0 permanece escolhido e a validação continua parcial. As provas confirmaram Next.js com leitura de sessão no servidor e armazenamento em cookie criptografado do SDK, Expo Android com cliente nativo e FastAPI como responsável pela autorização. A prova de revogação utilizou o cliente nativo via Python com configuração temporária. Não há evidência de renovação automática nos aplicativos finais. Custos e configuração de produção continuam em aberto.
 
 A [matriz de aceite](AUTH0.md) separa os resultados da API, das provas reais e dos clientes finais. A referência a AT-01 na T02 cobre o isolamento do perfil. O cenário completo depende de planos e mídia na T05. Conforme o roteiro de entregas e RNF-010, o iOS tem validação própria. A execução macOS cancelada não comprova compatibilidade nem falha do aplicativo.
 
@@ -86,3 +86,7 @@ Na API Dev, o controle Refresh Token Revocation Deletes Grant estava desligado. 
 ### ADR-007 · confirmação de e-mail obrigatória para o perfil
 
 Decisão adotada em T02 para RF-001 e RN-45. A Action comunica somente o booleano de confirmação para a API Dev. O FastAPI bloqueia o acesso ao perfil antes do banco e os clientes orientam a entrada com token novo. Isso preserva uma sessão capaz de mostrar a orientação mesmo quando o acesso está restrito. Substitui a proposta de interromper o próprio login. Google e senha exigem confirmação pelo Auth0. Sem correlação por e-mail ou coluna local de verificação. Tokens antigos sem o indicador são recusados e um token emitido antes de uma mudança de estado mantém o valor anterior até expirar.
+
+### ADR-007 · esclarecimento da auditoria de 26/12/2026
+
+A prova web usa o armazenamento padrão do SDK 4.35.0. O Next.js lê a sessão no servidor e o navegador mantém o cookie criptografado. A proposta de armazenar a sessão no servidor com identificador opaco continua pendente para o cliente final. A [auditoria da T02](AUDIT_T02.md) registra essa correção de evidência e os testes necessários.
