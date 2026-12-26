@@ -210,3 +210,10 @@
 - Atualizados AUTH0.md e TASKS.md. Nenhuma mudança no contrato ou política de produção. Definir a tolerância à validade residual antes de produção.
 - No backend, pytest -q tests/test_auth_probe.py tests/test_identity.py::test_time_boundaries tests/test_identity.py::test_invalid_token passou (17 testes). Ruff nos arquivos de autenticação avaliados, mypy em app/core/auth.py e TypeScript na cópia local passaram.
 - Próxima verificação é a política de confirmação de e-mail. Continuam pendentes a expiração do link reservado e a prova iOS.
+
+### T02 · RF-001 e RF-002 · e-mail e decisões antes da produção
+
+- DECISIONS.md registra proposta de acesso por 10 minutos, renovação rotativa com limites de 7 dias de inatividade e 30 absolutos, bloqueio por sessão e critérios de aceite antes da produção. Nenhuma configuração alterada. Falta provar o identificador estável e a revogação seletiva com sessões concorrentes.
+- AUTH0.md registra inspeção do tenant Dev e prova local. Duas contas verificadas, nenhuma pendente, Post Login vazio. API aceitou email_verified falso, verdadeiro e ausente nos dois clientes simulados. Seis cenários de criação, leitura e edição em transação revertida, perfis originais preservados. Sem mudança de código ou de contrato.
+- Backend com PostgreSQL descartável, pytest -q tests/test_identity.py tests/test_auth_probe.py (26 aprovados), Ruff nos testes e app/core/auth.py e mypy em app/core/auth.py passaram.
+- Próxima ação para RF-001 é confirmar o comportamento do provedor com nova conta controlada antes e depois da verificação. Definir se a confirmação deve bloquear acesso ao perfil. Seguem pendentes o teste do link de recuperação após cinco dias e a prova iOS.

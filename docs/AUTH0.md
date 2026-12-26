@@ -84,7 +84,7 @@ O logout retornou ao aplicativo com “Sessão encerrada”. Uma nova tentativa 
 
 | Requisito | Evidência disponível | O que falta demonstrar |
 |---|---|---|
-| RF-001 · cadastro | Cadastro no provedor relatado pelo responsável. Com PostgreSQL e tokens locais, a API cria um perfil privado, aceita a repetição idempotente e recusa duplicação. | Conferir a política de verificação de e-mail do tenant. |
+| RF-001 · cadastro | Cadastro no provedor relatado pelo responsável. Com PostgreSQL e tokens locais, a API cria um perfil privado, aceita a repetição idempotente e recusa duplicação. | Verificação ativa, sem Action de bloqueio. A API local aceita o sinal falso ou ausente. Validar antes e depois da confirmação com uma nova conta de teste. |
 | RF-002 · sessão | Next.js e Expo Android retornaram do login, consultaram a API e voltaram a exigir credenciais após logout. A prova Python validou renovação, recusa após revogação e 401 após expiração. O token permaneceu aceito após a saída web até perto da expiração (ver medição abaixo). | Na T03, testar restauração após reinício, falha de renovação e limpeza de estado na troca de conta. Na T07, incluir operações locais pendentes. |
 | RF-003 · recuperação | Entrega, troca de senha, login com a nova senha, recusa de reutilização e resposta genérica para endereço desconhecido registrados. | Verificar a recusa do link reservado após cinco dias completos sem uso. Não solicitar outro link no intervalo. |
 | RF-004 · perfil | A API persistiu os cinco campos editáveis, preservou o perfil após repetição do cadastro e rejeitou alterações inválidas. | Bio validada com sessão real. Validar as telas na T03, avatar com mídia e projeção pública na T09. |
@@ -120,4 +120,14 @@ Para repetir, use um perfil fictício no banco descartável e um login novo no N
 
 O fim da sessão ocorreu entre o início da saída e a primeira conferência. O token continuou aceito por pelo menos 101,628 s após a ausência confirmada da sessão. O intervalo entre a última aceitação e a primeira recusa limita a precisão da prova. A janela medida vale para esse token de teste. O prazo normal de 24 horas não foi cronometrado.
 
-Para RF-002, distinguir o encerramento da sessão no cliente da invalidação de uma cópia do token. Antes de produção, decidir se basta limitar a janela com tokens curtos ou se a API precisa consultar o estado de cada sessão para bloquear imediatamente um dispositivo. A segunda opção exige estado compartilhado e uma consulta adicional. Desativar a conta inteira afetaria os outros dispositivos.
+Para RF-002, distinguir o encerramento da sessão no cliente da invalidação de uma cópia do token. A [proposta do ADR-007](DECISIONS.md) combina tokens curtos e consulta de estado por sessão para bloquear imediatamente um dispositivo. Essa consulta exige estado compartilhado. Desativar a conta inteira afetaria os outros dispositivos.
+
+### RF-001 · verificação de e-mail
+
+Na conexão de senha do tenant Dev, o atributo e-mail aparece como obrigatório no cadastro e com verificação ativa. Os modelos de link e código estão habilitados. Isso não comprova qual mensagem foi entregue nem que o login exige confirmação. O fluxo Post Login estava vazio. Os filtros avançados email_verified:true e email_verified:false retornaram duas e zero contas, respectivamente.
+
+Prova local com as fixtures de tests/test_identity.py e banco fithub_test. Para cada cliente simulado (web e nativo), geramos três identidades sintéticas com email_verified verdadeiro, falso ou ausente, mantendo válidas as demais claims. Nos seis casos, POST, GET e PATCH em /api/v1/me retornaram 201, 200 e 200 com o mesmo ID por cenário. A transação foi revertida e os registros originais foram comparados. O FastAPI usa emissor e subject e não exige essa claim. O teste não demonstra que o Auth0 emite tokens para contas não verificadas.
+
+Proposta para RF-001, sujeita à decisão de produto. Exigir confirmação antes de emitir acesso ao perfil para contas de senha via [Action de pós-login](https://support.auth0.com/center/s/article/implement-email-verification-to-prevent-access-with-unverified-emails-in-auth0), incluindo renovação. Oferecer orientação de reenvio sem revelar contas. Definir os provedores sociais confiáveis e o tratamento de sinal ausente. Se o FastAPI também exigir essa condição, primeiro garantir uma claim assinada no access token da API para ambos os clientes. Preservar o vínculo por emissor e subject sem unir contas pelo endereço.
+
+Para validar de ponta a ponta, cadastrar uma conta descartável com endereço controlado, tentar consultar o perfil antes de confirmar, confirmar o e-mail e repetir com login novo. Distinguir 404 de perfil inexistente após autenticação de uma recusa de acesso. Não usar o link de recuperação reservado para esta prova.
