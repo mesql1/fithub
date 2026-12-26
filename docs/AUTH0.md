@@ -80,19 +80,19 @@ O logout retornou ao aplicativo com “Sessão encerrada”. Uma nova tentativa 
 
 ## Matriz de aceite da T02 · 25/12/2026
 
-**Em andamento.** A API foi exercitada com identidades simuladas e o login foi exercitado com o Auth0 real. Nas duas provas reais, o cliente consultou um perfil ainda inexistente. Esse resultado comprova a aceitação do token, mas deixa o cadastro entre clientes por demonstrar.
+**Em andamento.** Com uma identidade real do Auth0, o cadastro repetido na web e a consulta no Android retornaram o mesmo UUID. A edição da bio no Android apareceu na web após nova consulta. Falta verificar o isolamento com a segunda identidade real.
 
 | Requisito | Evidência disponível | O que falta demonstrar |
 |---|---|---|
-| RF-001 · cadastro | Cadastro no provedor relatado pelo responsável. Com PostgreSQL e tokens locais, a API cria um perfil privado, aceita a repetição idempotente e recusa duplicação. | Conferir a política de verificação de e-mail do tenant. Usar duas identidades de teste reais e comprovar o vínculo por emissor e sujeito nos dois clientes. |
+| RF-001 · cadastro | Cadastro no provedor relatado pelo responsável. Com PostgreSQL e tokens locais, a API cria um perfil privado, aceita a repetição idempotente e recusa duplicação. | Conferir a política de verificação de e-mail do tenant. Confirmar que a segunda identidade real recebe um UUID distinto. |
 | RF-002 · sessão | Next.js e Expo Android retornaram do login, consultaram a API e voltaram a exigir credenciais após logout. A prova Python validou renovação, recusa após revogação e 401 após expiração. | Medir a validade residual do access token após logout. Na T03, testar restauração após reinício, falha de renovação e limpeza de estado na troca de conta. Na T07, incluir operações locais pendentes. |
 | RF-003 · recuperação | Entrega, troca de senha, login com a nova senha, recusa de reutilização e resposta genérica para endereço desconhecido registrados. | Verificar a recusa do link reservado após cinco dias completos sem uso. Não solicitar outro link no intervalo. |
-| RF-004 · perfil | A API persistiu os cinco campos editáveis, preservou o perfil após repetição do cadastro e rejeitou alterações inválidas. | Conferir leitura e edição com sessão real. Validar as telas na T03, avatar com mídia e projeção pública na T09. |
+| RF-004 · perfil | A API persistiu os cinco campos editáveis, preservou o perfil após repetição do cadastro e rejeitou alterações inválidas. | Bio validada com sessão real. Validar as telas na T03, avatar com mídia e projeção pública na T09. |
 | RF-005 · privacidade | A API exige identidade válida, recusa alteração do titular e bloqueia contas desativadas nos testes. | Repetir a separação de contas com o provedor real. Validar planos, rascunhos, mídia e sessões quando cada recurso existir. |
 
 **Evidências rastreáveis.** Os testes de [perfil](../backend/tests/test_identity.py) e da [prova de identidade](../backend/tests/test_auth_probe.py) complementam os registros manuais no [histórico da T02](TASKS.md). Consultar 985bf1d para o ciclo de tokens, 2c8ef75 para a web, a1dd4fa para Android e 31a5531 para o perfil entre clientes. O teste de isolamento de perfil é evidência parcial do padrão de autorização. AT-01 exige também um plano privado e sua mídia.
 
-### Próxima prova de integração
+### Roteiro de integração
 
 1. Usar banco descartável migrado e contas de teste dedicadas. Usar o Next.js em http://127.0.0.1:3000 e a API em http://127.0.0.1:8000. No Android, deixar EXPO_PUBLIC_API_ORIGIN vazio e usar adb reverse conforme o README.
 2. Na web, entrar em /identity e selecionar “Criar perfil de teste e repetir cadastro”. O servidor envia dois POST com os mesmos dados fictícios e a mesma chave e compara os UUIDs. No Android, entrar com a mesma identidade, conferir o UUID e selecionar “Preencher bio de teste” com a bio vazia. Na web, usar “Consultar novamente” e conferir a bio. Não publicar os identificadores.

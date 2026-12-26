@@ -184,3 +184,9 @@
 
 - Em 17fde9d, a primeira conta autenticada no Next.js recebeu 404 antes do cadastro. O servidor confirmou dois POST com a mesma chave, ambos com 201 e o mesmo UUID. Nova consulta na web confirmou o identificador e a bio vazia. No PostgreSQL descartável, contagem de um perfil, um vínculo e uma associação privada com bio vazia.
 - CI web e backend aprovadas. Apenas registro documental nesta etapa. Próxima ação é entrar no FitHub35 com a mesma identidade e método de login, comparar o UUID, preencher a bio no Android e consultar novamente na web. Depois testar o isolamento com a segunda conta.
+
+### T02 · perfil compartilhado entre web e Android
+
+- A primeira identidade real no FitHub35 exibiu o mesmo UUID completo do cadastro web e bio vazia. Após o login, o Chrome do emulador deixou de responder. Foi fechado após nova ocorrência do aviso. O FitHub permaneceu autenticado.
+- O Android confirmou a edição da bio de teste. Nova consulta no Next.js mostrou o mesmo texto e preservou o UUID. Evidência manual em 17fde9d. Atualizados AUTH0 e TASKS, sem mudança de código.
+- Próximo teste é entrar com a segunda identidade na web, verificar 404 antes do cadastro, criar um perfil distinto e confirmar que o primeiro permanece intacto pelo Android.
