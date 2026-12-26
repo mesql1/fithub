@@ -2,11 +2,13 @@ import json
 import os
 import time
 from collections.abc import Iterator
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 import jwt
 import pytest
+from authlib.common.errors import OAuthError
+from authlib.integrations.requests_client import OAuth2Session
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, create_engine, update
@@ -17,6 +19,7 @@ from app.core.auth import keys, verify_token
 from app.core.db import database
 from app.main import app
 from app.modules.identity.models import User
+from auth_probe import check_token_lifecycle
 
 ISSUER = "https://tenant.example.com/"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -96,6 +99,35 @@ def test_requires_verified_email(
             assert response.status_code == 403
             assert response.json()["code"] == "EMAIL_VERIFICATION_REQUIRED"
             assert response.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.usefixtures("client")
+@pytest.mark.parametrize(
+    "verified,subject,accepted",
+    [
+        (True, "auth0|1", True),
+        (False, "auth0|1", False),
+        (..., "auth0|1", False),
+        (True, "auth0|2", False),
+    ],
+)
+def test_refresh_requires_verified_same_identity(
+    verified: object, subject: str, accepted: bool
+) -> None:
+    oauth = Mock(spec=OAuth2Session)
+    renewed = token(azp="native", verified=verified, sub=subject, jti="renewed")
+    oauth.refresh_token.side_effect = [
+        {"access_token": renewed, "refresh_token": "rotated"},
+        OAuthError(error="invalid_grant"),
+    ]
+    oauth.revoke_token.return_value.status_code = 200
+    with patch("app.core.auth.PyJWKClient.get_signing_key_from_jwt") as lookup:
+        lookup.return_value.key = KEY.public_key()
+        initial = verify_token(token(azp="native"))
+        check = check_token_lifecycle(oauth, ISSUER, "initial", initial)
+    assert check.access_token == (renewed if accepted else "")
+    assert oauth.revoke_token.call_args.kwargs["token"] == "rotated"
+    assert "invalid_grant" in check.report
 
 
 def test_clients(client: TestClient) -> None:

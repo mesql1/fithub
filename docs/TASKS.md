@@ -255,3 +255,8 @@
 
 - Prova manual no FitHub Web com Auth0 Dev. Após sair do alias e entrar pelo Google, a tela exibiu o perfil existente. A recarga manteve o mesmo identificador e a mesma bio. O código de leitura em app/identity/page.tsx exige HTTP 200 e identificador para esse resultado.
 - Atualizados AUTH0.md e TASKS.md. Validação manual de leitura e git diff --check. Próxima prova é verificar se a renovação real mantém o indicador assinado de confirmação e o acesso da mesma identidade. Permanecem pendentes a validação nativa e a expiração do link de recuperação reservado.
+
+### T02 · RN-45 · validação local da renovação
+
+- backend/tests/test_identity.py exercita o validador real com tokens assinados por chave efêmera e troca OAuth simulada. A prova aceitou a mesma identidade verificada e rejeitou indicador falso, indicador ausente e outro titular. Nos quatro casos, conferiu revogação do refresh token substituto e invalid_grant simulado.
+- Backend com PostgreSQL descartável, 42 testes aprovados, Ruff, formatação e mypy aprovados. Próxima ação é executar a prova real de renovação e revogação via cliente Mobile de desenvolvimento após login administrativo, restaurando o acesso offline ao final. A renovação automática dos clientes finais pertence à T03.
