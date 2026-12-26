@@ -260,3 +260,9 @@
 
 - backend/tests/test_identity.py exercita o validador real com tokens assinados por chave efêmera e troca OAuth simulada. A prova aceitou a mesma identidade verificada e rejeitou indicador falso, indicador ausente e outro titular. Nos quatro casos, conferiu revogação do refresh token substituto e invalid_grant simulado.
 - Backend com PostgreSQL descartável, 42 testes aprovados, Ruff, formatação e mypy aprovados. Próxima ação é executar a prova real de renovação e revogação via cliente Mobile de desenvolvimento após login administrativo, restaurando o acesso offline ao final. A renovação automática dos clientes finais pertence à T03.
+
+### T02 · RN-45 · renovação real com e-mail confirmado
+
+- CI de 7973243 aprovada. Prova Python com Auth0 Dev, cliente Mobile e sessão Google. O validador aceitou o token renovado para a mesma identidade verificada. Duas leituras de /api/v1/me retornaram 200 e o mesmo ID. O Auth0 recusou nova renovação após revogação com invalid_grant.
+- Painel recarregado com acesso offline restaurado para desligado e prazos originais. Logout e encerramento do processo confirmados. Apenas AUTH0.md e TASKS.md atualizados. Verificação manual e git diff --check.
+- Próxima ação é validar a regra no aplicativo Android atualizado. Continuam pendentes a prova iOS e o link reservado de recuperação após cinco dias completos. Renovação automática nos clientes finais em T03.
