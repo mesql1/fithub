@@ -281,3 +281,8 @@
 
 - Após o cadastro de um novo alias relatado pelo titular, o FitHub35 exibiu a orientação de confirmação. Ao tocar em Consultar novamente, a tela passou por Aguarde e voltou à mesma orientação, sem dados do perfil. O cliente exibe essa mensagem para 403 EMAIL_VERIFICATION_REQUIRED.
 - Prova manual de leitura em Android 15. Apenas TASKS.md atualizado. Próxima ação é confirmar o endereço, encerrar a sessão móvel e entrar novamente com o mesmo alias. Espera-se 404 PROFILE_NOT_FOUND para a conta ainda sem perfil.
+
+### T02 · RN-45 · liberação no Android após confirmação
+
+- O titular confirmou o e-mail do novo cadastro. Verificação manual no FitHub35 antes e depois de tocar em Consultar novamente mostrou Token aceito e 404 PROFILE_NOT_FOUND. O cliente exige esse status e código para exibir a mensagem. Comparação com o bloqueio registrado em a771b84 concluída.
+- Atualizados AUTH0.md e TASKS.md. Próxima prova é verificar o link reservado de recuperação após cinco dias completos desde a emissão. A prova nativa em iOS segue pendente.
