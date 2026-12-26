@@ -271,3 +271,8 @@
 
 - FitHub35 com Android 15 e APK de depuração existente. ADB encaminhou 8000 e 8081. A API respondeu 200 em /health. Metro serviu o pacote atualizado de spikes/expo-auth0 e o aplicativo abriu a tela de identidade.
 - Em spikes/expo-auth0, node --test lib/profile.test.mjs passou nos 11 casos e tsc --noEmit passou. Apenas TASKS.md alterado. Próxima ação é observar o retorno do SDK com um alias pendente de confirmação e repetir após verificação e nova entrada.
+
+### T02 · RN-45 · conta verificada no FitHub35
+
+- O SDK nativo reutilizou a sessão do provedor e pediu autorização do FitHub Mobile. Após o consentimento, o aplicativo mostrou Perfil encontrado e a bio previamente salva. A tela corresponde à resposta 200 da API com ID de perfil. Ao sair, o app exibiu Sessão encerrada e retirou os dados do perfil.
+- Teste manual em Android 15. Registro limitado a TASKS.md. Falta o cenário de bloqueio com novo alias pendente e posterior confirmação no Android.
