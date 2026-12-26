@@ -77,3 +77,24 @@ Em 24/12/2026 o painel do Auth0 confirmou a inclusão do retorno Android acima n
 O login real pelo SDK no emulador Android 15 voltou ao aplicativo. A mensagem de token aceito sem perfil corresponde exclusivamente a HTTP 404 com código PROFILE_NOT_FOUND na consulta autenticada a GET /api/v1/me. A prova não cria perfil.
 
 O logout retornou ao aplicativo com “Sessão encerrada”. Uma nova tentativa abriu o formulário do Auth0 sem autenticação automática. O cancelamento dessa segunda entrada devolveu a tela anônima com a opção de tentar novamente. O logout foi direto, sem oportunidade de cancelar a saída. O cancelamento do login e o cancelamento do logout são cenários distintos.
+
+## Matriz de aceite da T02 · 25/12/2026
+
+**Em andamento.** A API foi exercitada com identidades simuladas e o login foi exercitado com o Auth0 real. Nas duas provas reais, o cliente consultou um perfil ainda inexistente. Esse resultado comprova a aceitação do token, mas deixa o cadastro entre clientes por demonstrar.
+
+| Requisito | Evidência disponível | O que falta demonstrar |
+|---|---|---|
+| RF-001 · cadastro | Cadastro no provedor relatado pelo responsável. Com PostgreSQL e tokens locais, a API cria um perfil privado, aceita a repetição idempotente e recusa duplicação. | Conferir a política de verificação de e-mail do tenant. Usar duas identidades de teste reais e comprovar o vínculo por emissor e sujeito nos dois clientes. |
+| RF-002 · sessão | Next.js e Expo Android retornaram do login, consultaram a API e voltaram a exigir credenciais após logout. A prova Python validou renovação, recusa após revogação e 401 após expiração. | Medir a validade residual do access token após logout. Na T03, testar restauração após reinício, falha de renovação e limpeza de estado na troca de conta. Na T07, incluir operações locais pendentes. |
+| RF-003 · recuperação | Entrega, troca de senha, login com a nova senha, recusa de reutilização e resposta genérica para endereço desconhecido registrados. | Verificar a recusa do link reservado após cinco dias completos sem uso. Não solicitar outro link no intervalo. |
+| RF-004 · perfil | A API persistiu os cinco campos editáveis, preservou o perfil após repetição do cadastro e rejeitou alterações inválidas. | Conferir leitura e edição com sessão real. Validar as telas na T03, avatar com mídia e projeção pública na T09. |
+| RF-005 · privacidade | A API exige identidade válida, recusa alteração do titular e bloqueia contas desativadas nos testes. | Repetir a separação de contas com o provedor real. Validar planos, rascunhos, mídia e sessões quando cada recurso existir. |
+
+**Evidências rastreáveis.** Os testes de [perfil](../backend/tests/test_identity.py) e da [prova de identidade](../backend/tests/test_auth_probe.py) complementam os registros manuais no [histórico da T02](TASKS.md). Consultar 985bf1d para o ciclo de tokens, 2c8ef75 para a web, a1dd4fa para Android e 31a5531 para o perfil entre clientes. O teste de isolamento de perfil é evidência parcial do padrão de autorização. AT-01 exige também um plano privado e sua mídia.
+
+### Próxima prova de integração
+
+1. Usar banco descartável migrado e contas de teste dedicadas. As provas atuais só fazem GET. Acrescentar as mutações apenas no ambiente de prova, sem expor o token web ao navegador nem coletar credenciais pelo chat.
+2. Na web, criar o perfil A com chave de idempotência e repetir a requisição. No Android, entrar com a mesma identidade e conferir o mesmo UUID. Editar um campo e confirmar o resultado na web.
+3. Com a identidade B, confirmar ausência de acesso ao perfil A, criar um perfil distinto e repetir as tentativas de troca de titular. Conferir que A não mudou. Registrar apenas resultados e códigos de resposta.
+4. Em prova separada, comparar a aceitação do mesmo access token antes e depois de encerrar a sessão e após o vencimento. Manter o token apenas em memória no processo isolado. A prova anterior esperou a expiração antes de sair e não mediu esse intervalo.

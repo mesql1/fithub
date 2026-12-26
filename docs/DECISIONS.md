@@ -10,7 +10,7 @@ Status: baseline proposta. A aprovação do planejamento permite preparar o proj
 | ADR-004 | Versionar snapshot imutável, divulgação separada, draft execution snapshot privado | Git interno/delta/event sourcing desnecessários no MVP; snapshots ampliam storage, requerem schema_version | Proposta |
 | ADR-005 | Uma sessão ativa, mínimo uma série concluída para finalização, terminal imutável no MVP | Sessões paralelas e edição retroativa complicam sincronização e métricas | Proposta em BUSINESS_RULES |
 | ADR-006 | Offline limitado à sessão já iniciada, SQLite/IndexedDB e outbox transacional; revision + op_id | Cache volátil perde dados; last-write-wins perde alterações; CRDT/merge não justificado | Proposta; testes AT-04/08/09 essenciais |
-| ADR-007 | Auth gerenciada com adapter, Auth0 definido; API autoriza; Next BFF e mobile bearer | Autenticação própria aumenta risco; não usar BaaS como backend de domínio | Pendente spike de fluxos, revogação, custos/configuração e SDKs |
+| ADR-007 | Auth0 com adaptador, autorização na API, Next.js como BFF e bearer no mobile | Autenticação própria aumenta o risco e o domínio permanece no FastAPI | Validação parcial em web e Android. Ver [matriz da T02](AUTH0.md) e revisão de 25/12/2026 |
 | ADR-008 | Storage S3-compatible privado com leitura mediada por autorização atual | URL público/assinado longo não permite revogação imediata; proxy custa banda | Proposta; escolher provedor e validar termos/licenças antes do público |
 | ADR-009 | Fork próprio privado com origem, cópia de dados permitidos e grants de mídia independentes | Fork apontando diretamente a draft/mídia privada original quebraria independência/revogação | Proposta; validar licença/atribuição e exclusão |
 | ADR-010 | Sem Redis, brokers, microsserviços ou Kubernetes iniciais; worker DB quando necessário | Infraestrutura desproporcional a MVP individual; reavaliar com métricas | Proposta |
@@ -63,3 +63,11 @@ Os dois clientes devem usar identificadores distintos e a API tem audience próp
 Aceita a pedido do responsável pelo projeto. O repositório público não tinha uma licença declarada. Adotamos a MIT para o código e a documentação próprios do FitHub, conforme o [texto na raiz](../LICENSE), com `Copyright (c) 2026 mesql1`. A escolha permite reutilização comercial e privada sem exigir publicação das modificações, desde que se preserve o aviso de copyright e de permissão nas cópias integrais ou substanciais.
 
 Dependências e materiais de terceiros seguem suas próprias licenças. A adoção da MIT no repositório não concede direitos sobre a marca ou sobre planos, mídias e outros dados de usuários. A definição da política de licenciamento do conteúdo publicado no aplicativo continua prevista na RN-42 e no ADR-009.
+
+## ADR-007 · Revisão da prova de identidade (25/12/2026)
+
+Auth0 permanece escolhido e a validação continua parcial. As provas confirmaram Next.js com sessão no servidor, Expo Android com cliente nativo e FastAPI como responsável pela autorização. A prova de revogação utilizou o cliente nativo via Python com configuração temporária. Não há evidência de renovação automática nos aplicativos finais. Custos e configuração de produção continuam em aberto.
+
+A [matriz de aceite](AUTH0.md) separa os resultados da API, das provas reais e dos clientes finais. A referência a AT-01 na T02 cobre o isolamento do perfil. O cenário completo depende de planos e mídia na T05. Conforme o roteiro de entregas e RNF-010, o iOS tem validação própria. A execução macOS cancelada não comprova compatibilidade nem falha do aplicativo.
+
+Mantida a dependência da T03 em relação à T02. A preparação pode especificar a estrutura do workspace, os tipos compartilhados e a sequência de testes. A restauração da sessão nos clientes finais será verificada na T03, pois a prova mobile descarta as credenciais ao reiniciar. A validação das operações offline depende da fila da T07.

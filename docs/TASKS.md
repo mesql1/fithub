@@ -166,3 +166,10 @@
 - Revisados os documentos versionados e confirmado no GitHub que a `main` pública correspondia ao commit `31a5531` e não declarava uma licença. Adicionados o texto padrão da MIT na raiz, o resumo de permissões e obrigações no README e o registro de escopo no ADR-020.
 - Conferidos o texto com o modelo MIT da API do GitHub e os caminhos e referências da documentação. Alteração documental.
 - Próxima ação funcional em T02 é revisar a matriz de aceite RF-001 a RF-005 e o ADR-007. A política para planos e mídias de usuários segue prevista na RN-42 e no ADR-009.
+
+### 25/12/2026 · T02 · revisão de aceite e preparação da T03
+
+- Atualizados [AUTH0](AUTH0.md) com a matriz RF-001 a RF-005, [DECISIONS](DECISIONS.md) com a revisão do ADR-007 e este registro. Nenhuma alteração de código, contrato, tenant ou esquema. T02 em andamento e T03 ainda não iniciada.
+- Em 136d781, Ruff, formatação, mypy em 19 arquivos, Alembic check e 28 testes passaram com PostgreSQL local na revisão 12ac3f2933c9. Zero usuários e vínculos após a suíte. Banco de teste encerrado. Na [CI mobile de df256fc](https://github.com/mesql1/fithub/actions/runs/51666766215), Android passou e macOS foi cancelado.
+- Próxima tarefa em T02 é preparar a prova de cadastro, leitura e edição em banco descartável com duas identidades reais e ambos os clientes. Conferir a política de verificação de e-mail, medir a aceitação do token após logout em prova separada e registrar a recusa do link expirado quando o prazo acabar. Manter o iOS como evidência separada.
+- Plano da T03 após o aceite da T02. Primeiro criar o workspace com Next.js, Expo e um único pacote de tipos gerados do OpenAPI, verificando instalação congelada, geração sem divergência e builds na CI (RNF-014). Depois implementar entrada e retorno a destino interno autorizado, restauração de sessão e isolamento na troca de conta. Por fim integrar o perfil privado e os tokens visuais, testar teclado, foco, contraste e leitor de tela, registrando resultados por plataforma (RNF-009/010).
