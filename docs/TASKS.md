@@ -217,3 +217,8 @@
 - AUTH0.md registra inspeção do tenant Dev e prova local. Duas contas verificadas, nenhuma pendente, Post Login vazio. API aceitou email_verified falso, verdadeiro e ausente nos dois clientes simulados. Seis cenários de criação, leitura e edição em transação revertida, perfis originais preservados. Sem mudança de código ou de contrato.
 - Backend com PostgreSQL descartável, pytest -q tests/test_identity.py tests/test_auth_probe.py (26 aprovados), Ruff nos testes e app/core/auth.py e mypy em app/core/auth.py passaram.
 - Próxima ação para RF-001 é confirmar o comportamento do provedor com nova conta controlada antes e depois da verificação. Definir se a confirmação deve bloquear acesso ao perfil. Seguem pendentes o teste do link de recuperação após cinco dias e a prova iOS.
+
+### T02 · RF-001 · antes da confirmação de e-mail
+
+- Auth0 Dev mostrou um único alias de senha com login e email_verified:false. Entrega relatada pelo titular. Duas consultas web autenticadas retornaram 404 PROFILE_NOT_FOUND. Sem criação de perfil, alteração no tenant ou exposição do endereço.
+- Apenas AUTH0.md e TASKS.md. Validação manual no painel e na aplicação. Próxima ação é confirmar o endereço pelo e-mail de verificação, encerrar a sessão e entrar novamente com o mesmo alias. Conferir email_verified:true e repetir GET antes de cadastrar o perfil. Preservar o link de recuperação separado.
