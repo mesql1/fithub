@@ -203,3 +203,10 @@
 - Com a segunda sessão web, a API recusou o PATCH com id do primeiro perfil e bio de teste. HTTP 422, INVALID_FIELD no campo id e Cache-Control no-store. GET antes e depois idênticos. O resumo SHA-256 dos dois registros completos de users em ordem de id permaneceu igual no PostgreSQL descartável.
 - Em cópia isolada sem credenciais, pnpm build, pnpm typecheck e pnpm test passaram (2/2). O pacote não define lint. Servidor temporário encerrado.
 - Próxima ação é medir a validade residual do access token após logout. Ainda pendentes a política de verificação de e-mail, a expiração do link de recuperação preservado e a prova nativa em iOS.
+
+### T02 · RF-002 · validade residual após logout web
+
+- Prova real em cópia temporária do Next.js com Auth0 Dev e FastAPI local. Mesma credencial em memória, sem renovação. Sessão já ausente em 7,396 s, último 200 em 109,024 s e primeiro 401 em 109,287 s desde o início da saída. Aceitação por pelo menos 101,628 s após a confirmação de saída. Prazos originais restaurados e conferidos, processo temporário encerrado.
+- Atualizados AUTH0.md e TASKS.md. Nenhuma mudança no contrato ou política de produção. Definir a tolerância à validade residual antes de produção.
+- No backend, pytest -q tests/test_auth_probe.py tests/test_identity.py::test_time_boundaries tests/test_identity.py::test_invalid_token passou (17 testes). Ruff nos arquivos de autenticação avaliados, mypy em app/core/auth.py e TypeScript na cópia local passaram.
+- Próxima verificação é a política de confirmação de e-mail. Continuam pendentes a expiração do link reservado e a prova iOS.

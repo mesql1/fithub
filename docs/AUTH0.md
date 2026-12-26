@@ -85,7 +85,7 @@ O logout retornou ao aplicativo com “Sessão encerrada”. Uma nova tentativa 
 | Requisito | Evidência disponível | O que falta demonstrar |
 |---|---|---|
 | RF-001 · cadastro | Cadastro no provedor relatado pelo responsável. Com PostgreSQL e tokens locais, a API cria um perfil privado, aceita a repetição idempotente e recusa duplicação. | Conferir a política de verificação de e-mail do tenant. |
-| RF-002 · sessão | Next.js e Expo Android retornaram do login, consultaram a API e voltaram a exigir credenciais após logout. A prova Python validou renovação, recusa após revogação e 401 após expiração. | Medir a validade residual do access token após logout. Na T03, testar restauração após reinício, falha de renovação e limpeza de estado na troca de conta. Na T07, incluir operações locais pendentes. |
+| RF-002 · sessão | Next.js e Expo Android retornaram do login, consultaram a API e voltaram a exigir credenciais após logout. A prova Python validou renovação, recusa após revogação e 401 após expiração. O token permaneceu aceito após a saída web até perto da expiração (ver medição abaixo). | Na T03, testar restauração após reinício, falha de renovação e limpeza de estado na troca de conta. Na T07, incluir operações locais pendentes. |
 | RF-003 · recuperação | Entrega, troca de senha, login com a nova senha, recusa de reutilização e resposta genérica para endereço desconhecido registrados. | Verificar a recusa do link reservado após cinco dias completos sem uso. Não solicitar outro link no intervalo. |
 | RF-004 · perfil | A API persistiu os cinco campos editáveis, preservou o perfil após repetição do cadastro e rejeitou alterações inválidas. | Bio validada com sessão real. Validar as telas na T03, avatar com mídia e projeção pública na T09. |
 | RF-005 · privacidade | Com sessão real da segunda conta, PATCH /api/v1/me com o id da primeira devolveu 422 INVALID_FIELD para id e Cache-Control no-store. Ambos os perfis permaneceram intactos. Testes locais cobrem contas desativadas. | Validar planos, rascunhos, mídia e sessões quando cada recurso existir. |
@@ -104,3 +104,20 @@ O logout retornou ao aplicativo com “Sessão encerrada”. Uma nova tentativa 
 Use apenas dois perfis fictícios privados em banco descartável, com bio vazia no segundo. Registre o estado de ambos localmente. Entre na web em 127.0.0.1:3000 com a segunda conta. Em spikes/next-auth0 defina PROBE_FIRST_PROFILE e PROBE_SECOND_PROFILE com os UUIDs correspondentes apenas no ambiente do processo e FITHUB_API_URL=http://127.0.0.1:8000. Execute `pnpm dev --port 3012` e abra http://127.0.0.1:3012/isolation no mesmo navegador.
 
 Acione a verificação e observe o retorno após o envio. O servidor confere a segunda conta, envia o id da primeira junto com uma bio fictícia e relê o segundo perfil. Confira também no PostgreSQL se os dois registros completos continuam iguais. Encerre o servidor temporário. A página retorna 404 no build de produção.
+
+### RF-002 · duração do acesso após logout web
+
+Com autorização, os dois prazos da API Dev foram temporariamente reduzidos de 86400 e 7200 para 120 segundos. Após emitir o token, os valores originais foram restaurados e conferidos no painel recarregado.
+
+Para repetir, use um perfil fictício no banco descartável e um login novo no Next.js. Em processo local temporário, mantenha o access token somente em memória. Confirme HTTP 200 em GET /api/v1/me e marque o instante imediatamente anterior ao redirecionamento para /auth/logout. Confira o retorno à página inicial e a ausência de sessão no SDK. Reutilize o mesmo token sem renovação em leituras sem cache a cada 2 s, reduzindo o intervalo para 250 ms nos últimos 3 s. Pare no primeiro 401 e descarte o token. Registre apenas tempos e códigos.
+
+| Evento | Tempo desde o início da saída |
+| --- | ---: |
+| Sessão web já ausente na primeira conferência | 7,396 s |
+| Último HTTP 200 | 109,024 s |
+| Expiração prevista pelo SDK | 109,160 s |
+| Primeiro HTTP 401 | 109,287 s |
+
+O fim da sessão ocorreu entre o início da saída e a primeira conferência. O token continuou aceito por pelo menos 101,628 s após a ausência confirmada da sessão. O intervalo entre a última aceitação e a primeira recusa limita a precisão da prova. A janela medida vale para esse token de teste. O prazo normal de 24 horas não foi cronometrado.
+
+Para RF-002, distinguir o encerramento da sessão no cliente da invalidação de uma cópia do token. Antes de produção, decidir se basta limitar a janela com tokens curtos ou se a API precisa consultar o estado de cada sessão para bloquear imediatamente um dispositivo. A segunda opção exige estado compartilhado e uma consulta adicional. Desativar a conta inteira afetaria os outros dispositivos.
