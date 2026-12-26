@@ -235,3 +235,8 @@
 - Action e testes em infra/auth0. Código conferido no editor e ativação confirmada no Post Login do tenant Dev. A CI web executa os testes da Action. Sem alteração de produção.
 - Antes da correção, os novos testes falharam no backend e no Expo. Depois passaram 38 testes de backend com PostgreSQL, Ruff, formatação, mypy, 11 testes Expo, 2 web, 2 da Action, tipos dos dois clientes e build web. Registros de usuários preservados. Reiniciados os serviços locais com dois perfis existentes. Saúde 200, consulta anônima 401 e página inicial 200.
 - Próxima ação é testar o token novo de uma conta verificada e a recusa de um alias pendente em sessão real. A renovação com a Action e o aplicativo nativo atualizado ainda precisam de prova real. Preservar o link reservado para expiração e a pendência iOS.
+
+### T02 · RN-45 · nova emissão real no FitHub Web
+
+- Prova de 4443ff7. A sessão anterior à ativação exibiu a orientação de confirmação. Após nova autorização do FitHub Web com a sessão do provedor, a conta já verificada recebeu 404 PROFILE_NOT_FOUND, confirmando a passagem pela nova regra. Nenhum perfil criado. CI web e backend aprovadas, mobile na fila durante a conferência.
+- Evidência manual registrada apenas em TASKS.md. Próxima prova é entrar com novo alias ainda pendente, observar o bloqueio, confirmar o e-mail e repetir o login. A recusa do token antigo cobre ausência de indicador, sem demonstrar sozinha o caso de e-mail pendente.
