@@ -250,3 +250,8 @@
 
 - O titular confirmou o novo alias pelo link recebido. Na sessão web, a consulta e a recarga exibiram 404 PROFILE_NOT_FOUND com o botão de cadastro habilitado. Comparação com o bloqueio registrado em 9ed9b48 concluída. A prova terminou antes da criação do perfil.
 - Atualizados AUTH0.md e TASKS.md. Validação manual no navegador e git diff --check. Próxima prova é repetir a consulta com Google verificado após a ativação da Action. Seguem pendentes a renovação real com a nova regra, a validação nativa e a expiração do link de recuperação reservado.
+
+### T02 · RN-45 · acesso pelo Google
+
+- Prova manual no FitHub Web com Auth0 Dev. Após sair do alias e entrar pelo Google, a tela exibiu o perfil existente. A recarga manteve o mesmo identificador e a mesma bio. O código de leitura em app/identity/page.tsx exige HTTP 200 e identificador para esse resultado.
+- Atualizados AUTH0.md e TASKS.md. Validação manual de leitura e git diff --check. Próxima prova é verificar se a renovação real mantém o indicador assinado de confirmação e o acesso da mesma identidade. Permanecem pendentes a validação nativa e a expiração do link de recuperação reservado.
