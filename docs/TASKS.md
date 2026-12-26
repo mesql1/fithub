@@ -266,3 +266,8 @@
 - CI de 7973243 aprovada. Prova Python com Auth0 Dev, cliente Mobile e sessão Google. O validador aceitou o token renovado para a mesma identidade verificada. Duas leituras de /api/v1/me retornaram 200 e o mesmo ID. O Auth0 recusou nova renovação após revogação com invalid_grant.
 - Painel recarregado com acesso offline restaurado para desligado e prazos originais. Logout e encerramento do processo confirmados. Apenas AUTH0.md e TASKS.md atualizados. Verificação manual e git diff --check.
 - Próxima ação é validar a regra no aplicativo Android atualizado. Continuam pendentes a prova iOS e o link reservado de recuperação após cinco dias completos. Renovação automática nos clientes finais em T03.
+
+### T02 · preparação do Android para RN-45
+
+- FitHub35 com Android 15 e APK de depuração existente. ADB encaminhou 8000 e 8081. A API respondeu 200 em /health. Metro serviu o pacote atualizado de spikes/expo-auth0 e o aplicativo abriu a tela de identidade.
+- Em spikes/expo-auth0, node --test lib/profile.test.mjs passou nos 11 casos e tsc --noEmit passou. Apenas TASKS.md alterado. Próxima ação é observar o retorno do SDK com um alias pendente de confirmação e repetir após verificação e nova entrada.
