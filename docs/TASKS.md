@@ -190,3 +190,9 @@
 - A primeira identidade real no FitHub35 exibiu o mesmo UUID completo do cadastro web e bio vazia. Após o login, o Chrome do emulador deixou de responder. Foi fechado após nova ocorrência do aviso. O FitHub permaneceu autenticado.
 - O Android confirmou a edição da bio de teste. Nova consulta no Next.js mostrou o mesmo texto e preservou o UUID. Evidência manual em 17fde9d. Atualizados AUTH0 e TASKS, sem mudança de código.
 - Próximo teste é entrar com a segunda identidade na web, verificar 404 antes do cadastro, criar um perfil distinto e confirmar que o primeiro permanece intacto pelo Android.
+
+### T02 · segunda identidade real
+
+- No Next.js, a segunda conta recebeu 404 antes do cadastro. A criação e a repetição devolveram o mesmo UUID para essa conta, distinto do primeiro. Nova leitura na web confirmou a bio vazia. Uma nova consulta pelo Android com a primeira conta preservou o UUID original e a bio preenchida.
+- PostgreSQL descartável com dois perfis privados, dois vínculos, dois titulares distintos e uma bio vazia. Verificação manual da prova 17fde9d. Atualizados AUTH0 e TASKS. Nenhum dado de identificação registrado.
+- Próxima ação é verificar a recusa de troca explícita de titular com sessão real. A prova acima cobriu o uso normal de duas sessões. A tentativa de enviar outro ID no PATCH foi testada até aqui com tokens locais.
