@@ -60,7 +60,7 @@ O projeto em `spikes/next-auth0` verifica a sessão web e a consulta privada ao 
 
 ## Prova Expo da T02
 
-O aplicativo isolado de desenvolvimento em `spikes/expo-auth0` usa [react-native-auth0](https://github.com/auth0/react-native-auth0) com Universal Login e PKCE. Consulta apenas GET /api/v1/me. Não persiste o token, não cria perfil e não restaura sessão ao reiniciar. O botão de saída solicita o encerramento da sessão no navegador. A restauração pelos clientes finais fica para T03.
+O aplicativo isolado de desenvolvimento em `spikes/expo-auth0` usa [react-native-auth0](https://github.com/auth0/react-native-auth0) com Universal Login e PKCE. Consulta GET /api/v1/me e permite preencher a bio de teste via PATCH no ambiente local. Não persiste o token, não cria perfil e não restaura sessão ao reiniciar. O botão de saída solicita o encerramento da sessão no navegador. A restauração pelos clientes finais fica para T03.
 
 1. Preparar `.env.local` conforme `.env.example`. Usar o hostname do emissor sem protocolo, o ID do FitHub Mobile e a audiência da API. Todas as variáveis EXPO_PUBLIC são visíveis no aplicativo. Nunca fornecer segredo.
 2. Antes do teste real, adicionar o retorno exato da plataforma a Allowed Callback URLs e Allowed Logout URLs no cliente Native de desenvolvimento. Substituir DOMAIN pelo hostname em minúsculas. Preservar os retornos existentes. Recompilar ao mudar o domínio ou identificador.
@@ -94,7 +94,7 @@ O logout retornou ao aplicativo com “Sessão encerrada”. Uma nova tentativa 
 
 ### Próxima prova de integração
 
-1. Usar banco descartável migrado e contas de teste dedicadas. As provas atuais só fazem GET. Acrescentar as mutações apenas no ambiente de prova, sem expor o token web ao navegador nem coletar credenciais pelo chat.
-2. Na web, criar o perfil A com chave de idempotência e repetir a requisição. No Android, entrar com a mesma identidade e conferir o mesmo UUID. Editar um campo e confirmar o resultado na web.
+1. Usar banco descartável migrado e contas de teste dedicadas. Usar o Next.js em http://127.0.0.1:3000 e a API em http://127.0.0.1:8000. No Android, deixar EXPO_PUBLIC_API_ORIGIN vazio e usar adb reverse conforme o README.
+2. Na web, entrar em /identity e selecionar “Criar perfil de teste e repetir cadastro”. O servidor envia dois POST com os mesmos dados fictícios e a mesma chave e compara os UUIDs. No Android, entrar com a mesma identidade, conferir o UUID e selecionar “Preencher bio de teste” com a bio vazia. Na web, usar “Consultar novamente” e conferir a bio. Não publicar os identificadores.
 3. Com a identidade B, confirmar ausência de acesso ao perfil A, criar um perfil distinto e repetir as tentativas de troca de titular. Conferir que A não mudou. Registrar apenas resultados e códigos de resposta.
 4. Em prova separada, comparar a aceitação do mesmo access token antes e depois de encerrar a sessão e após o vencimento. Manter o token apenas em memória no processo isolado. A prova anterior esperou a expiração antes de sair e não mediu esse intervalo.

@@ -22,3 +22,8 @@ a:focus-visible {
   outline: 2px solid #91c7ff;
   outline-offset: 4px;
 }
+
+section { background: #1b2229; padding: 1rem; border-radius: 12px; overflow-wrap: anywhere; }
+h2 { margin: 0; }
+button { background: #70e1b5; color: #10221b; padding: 12px 16px; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid #91c7ff; outline-offset: 4px; }

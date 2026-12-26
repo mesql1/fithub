@@ -49,3 +49,20 @@ test("protects identity and keeps access tokens server-side", { timeout: 20_000 
     }
   }
 });
+
+test("registration repeats the same request and checks the returned identity", async () => {
+  const { registerTwice } = await import("../lib/profile.ts");
+  for (const result of ["same", "different", "conflict"]) {
+    const requests = [];
+    const verified = await registerTwice("test-only", async (request) => {
+      requests.push([request.headers.get("idempotency-key"), await request.json()]);
+      if (result === "conflict") return Response.json({}, { status: 409 });
+      const id = requests.length === 1 ? "same" : result;
+      return Response.json({ id }, { status: 201 });
+    });
+    assert.equal(verified, result === "same");
+    assert.match(requests[0][0], /^[0-9a-f-]{36}$/);
+    assert.equal(requests.length, result === "conflict" ? 1 : 2);
+    if (requests.length === 2) assert.deepEqual(requests[0], requests[1]);
+  }
+});

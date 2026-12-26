@@ -12,7 +12,7 @@ test("only loopback by default or an explicit HTTPS origin", () => {
 });
 
 for (const [status, code, expected] of [
-  [200, undefined, "found"],
+  [200, undefined, "failed"],
   [404, "PROFILE_NOT_FOUND", "missing"],
   [404, "NOT_FOUND", "failed"],
   [401, "INVALID_TOKEN", "denied"],
@@ -36,4 +36,23 @@ test("network errors do not expose details", async () => {
   assert.equal(await profileStatus("test-only", async () => {
     throw new Error("private");
   }), "failed");
+});
+
+test("edit sends only the bio and checks ownership of the result", async () => {
+  for (const id of ["owner", "other"]) {
+    let body;
+    const result = await profileStatus("test-only", async (request) => {
+      body = await request.json();
+      return Response.json({ id, handle: "probe", ...body });
+    }, "owner");
+    assert.deepEqual(body, { bio: "Edição confirmada pelo Android" });
+    assert.deepEqual(result, id === "owner" ? { id, handle: "probe", ...body } : "failed");
+  }
+});
+
+test("read returns only fields needed for comparison", async () => {
+  const profile = { id: "owner", handle: "probe", bio: "" };
+  const result = await profileStatus("test-only", async () =>
+    Response.json({ ...profile, timezone: "UTC" }));
+  assert.deepEqual(result, profile);
 });

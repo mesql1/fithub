@@ -1,43 +1,39 @@
-import createClient from "openapi-fetch";
 import { redirect } from "next/navigation";
-
-import type { paths } from "../../lib/api.generated";
 import { auth0 } from "../../lib/auth0";
+import { profileApi } from "../../lib/profile";
+import { Registration } from "./registration";
 
-async function profileStatus(): Promise<string> {
+async function readProfile() {
   const baseUrl = process.env.FITHUB_API_URL;
-  if (!baseUrl) return "Endereço do backend ausente.";
-
+  if (!baseUrl) return { message: "Endereço do backend ausente." };
   try {
     const { token } = await auth0.getAccessToken();
-    const api = createClient<paths>({
-      baseUrl,
-      headers: { Authorization: `Bearer ${token}` },
+    const { data, response, error } = await profileApi(token, baseUrl).GET("/api/v1/me", {
+      signal: AbortSignal.timeout(7000),
     });
-    const { response, error } = await api.GET("/api/v1/me", {
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(7_000),
-    });
-    if (response.ok) return "Token aceito pelo backend e perfil encontrado (200).";
+    if (response.status === 200 && data?.id) return { profile: data };
     if (response.status === 404 && error?.code === "PROFILE_NOT_FOUND") {
-      return "Token aceito pelo backend. O perfil desta conta ainda não foi criado (404).";
+      return { message: "Esta conta ainda não tem perfil (404).", missing: true };
     }
-    return `A consulta ao perfil devolveu HTTP ${response.status}.`;
+    return { message: `A consulta ao perfil devolveu HTTP ${response.status}.` };
   } catch {
-    return "Não foi possível consultar o perfil.";
+    return { message: "Não foi possível consultar o perfil." };
   }
 }
 
 export default async function IdentityPage() {
-  if (!(await auth0.getSession())) {
-    redirect("/auth/login?returnTo=%2Fidentity");
-  }
-
+  if (!(await auth0.getSession())) redirect("/auth/login?returnTo=%2Fidentity");
+  const { profile, missing, message } = await readProfile();
   return (
     <>
       <h1>Sessão autenticada</h1>
-      <p>{await profileStatus()}</p>
+      {profile ? <section>
+        <h2>@{profile.handle}</h2>
+        <p>Identificador do perfil<br /><code>{profile.id}</code></p>
+        <p>Bio · {profile.bio || "Ainda vazia"}</p>
+      </section> : <p>{message}</p>}
+      <Registration available={!!missing && process.env.FITHUB_API_URL === "http://127.0.0.1:8000"} />
+      <a href="/identity">Consultar novamente</a>{" · "}
       <a href="/auth/logout">Encerrar sessão</a>
     </>
   );

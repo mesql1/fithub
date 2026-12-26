@@ -10,20 +10,29 @@ export function apiOrigin(value?: string) {
   return url.origin;
 }
 
-export async function profileStatus(token: string, transport = fetch) {
+export type Profile = { id: string; handle: string; bio: string };
+type Result = Profile | "missing" | "denied" | "failed";
+const testBio = "Edição confirmada pelo Android";
+
+export async function profileStatus(token: string, transport = fetch, editId?: string): Promise<Result> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 7000);
   try {
+    const baseUrl = apiOrigin(process.env.EXPO_PUBLIC_API_ORIGIN);
+    if (editId && baseUrl !== "http://127.0.0.1:8000") return "failed";
     const api = createClient<paths>({
-      baseUrl: apiOrigin(process.env.EXPO_PUBLIC_API_ORIGIN),
+      baseUrl,
       fetch: transport,
       headers: { Authorization: `Bearer ${token}` },
     });
-    const { response, error } = await api.GET("/api/v1/me", {
-      signal: controller.signal,
-      redirect: "error",
-    });
-    if (response.status === 200) return "found";
+    const options = { signal: controller.signal, redirect: "error" as const };
+    const { data, response, error } = editId
+      ? await api.PATCH("/api/v1/me", { ...options, body: { bio: testBio } })
+      : await api.GET("/api/v1/me", options);
+    if (response.status === 200 && data?.id) {
+      if (editId && (data.id !== editId || data.bio !== testBio)) return "failed";
+      return { id: data.id, handle: data.handle, bio: data.bio };
+    }
     if (response.status === 404 && error?.code === "PROFILE_NOT_FOUND") return "missing";
     if (response.status === 401 || response.status === 403) return "denied";
     return "failed";
