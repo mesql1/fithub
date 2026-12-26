@@ -222,3 +222,9 @@
 
 - Auth0 Dev mostrou um único alias de senha com login e email_verified:false. Entrega relatada pelo titular. Duas consultas web autenticadas retornaram 404 PROFILE_NOT_FOUND. Sem criação de perfil, alteração no tenant ou exposição do endereço.
 - Apenas AUTH0.md e TASKS.md. Validação manual no painel e na aplicação. Próxima ação é confirmar o endereço pelo e-mail de verificação, encerrar a sessão e entrar novamente com o mesmo alias. Conferir email_verified:true e repetir GET antes de cadastrar o perfil. Preservar o link de recuperação separado.
+
+### T02 · RF-001 · após a confirmação de e-mail
+
+- Comparação manual concluída em Auth0 Dev e Next.js. A referência do cadastro coincidiu antes e depois da confirmação. O filtro positivo mostrou o mesmo alias com login repetido e o negativo ficou vazio. GET /api/v1/me retornou 404 PROFILE_NOT_FOUND ao entrar e ao consultar novamente, igual à etapa anterior.
+- Somente AUTH0.md e TASKS.md. Sem criação de perfil, mudança de política ou teste de escrita. Validação manual e git diff --check. Sem alterações de código.
+- Próxima decisão de produto é exigir ou não confirmação de e-mail para o acesso ao perfil por senha. Permanecem pendentes a expiração do link de recuperação reservado após cinco dias completos e a prova nativa de iOS.
