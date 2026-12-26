@@ -11,7 +11,7 @@ const auth = domain && domain !== "example.invalid" && clientId && audience
   : null;
 
 const messages = {
-
+  unverified: "Confirme seu e-mail pelo link recebido. Se já confirmou, encerre a sessão e entre novamente.",
   missing: "Token aceito. Esta conta ainda não tem perfil (404).",
   denied: "A API recusou o acesso. Encerre a sessão e entre de novo.",
   failed: "Não foi possível confirmar o perfil. Confira a conexão com a API.",

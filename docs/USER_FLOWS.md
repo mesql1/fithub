@@ -3,7 +3,7 @@
 Mobile com Início, Planos, Explorar, Histórico e Perfil. Web usa navegação lateral equivalente. Sessão ativa reaparece em faixa persistente com Retomar treino. Voltar à tela anterior mantém a sessão. Links públicos abrem a versão autorizada na web ou no app.
 
 ## Entrada e conta
-Visitante pode explorar. Ao solicitar ação autenticada, preservar o destino interno, entrar ou criar conta, verificar identidade e retornar ao destino revalidando acesso. Recuperação envia mensagem genérica. No primeiro acesso oferecer criar plano ou copiar plano público. Mostrar fuso e unidade editáveis. Perfil permite configurar visibilidade, exportar e solicitar exclusão com reautenticação e confirmação separada.
+Visitante pode explorar. Ao solicitar ação autenticada, preservar o destino interno, entrar ou criar conta, verificar identidade e retornar ao destino revalidando acesso. Se a API exigir confirmação, orientar a verificar o e-mail, encerrar a sessão e entrar novamente antes de oferecer cadastro ou edição de perfil. Recuperação envia mensagem genérica. No primeiro acesso oferecer criar plano ou copiar plano público. Mostrar fuso e unidade editáveis. Perfil permite configurar visibilidade, exportar e solicitar exclusão com reautenticação e confirmação separada.
 
 ## J01 · Criar e executar
 1. Planos → Novo plano → template ou divisão livre. Informar nome, descrição e imagem opcional. Editar divisões, buscar ou criar exercícios, ordenar, configurar séries, repetições, descanso e carga opcional. Salvar rascunho privado. Erros aparecem no campo mantendo dados digitados.

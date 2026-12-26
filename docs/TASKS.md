@@ -228,3 +228,10 @@
 - Comparação manual concluída em Auth0 Dev e Next.js. A referência do cadastro coincidiu antes e depois da confirmação. O filtro positivo mostrou o mesmo alias com login repetido e o negativo ficou vazio. GET /api/v1/me retornou 404 PROFILE_NOT_FOUND ao entrar e ao consultar novamente, igual à etapa anterior.
 - Somente AUTH0.md e TASKS.md. Sem criação de perfil, mudança de política ou teste de escrita. Validação manual e git diff --check. Sem alterações de código.
 - Próxima decisão de produto é exigir ou não confirmação de e-mail para o acesso ao perfil por senha. Permanecem pendentes a expiração do link de recuperação reservado após cinco dias completos e a prova nativa de iOS.
+
+### T02 · RF-001 · bloqueio do perfil até a confirmação de e-mail
+
+- RN-45 documentada em BUSINESS_RULES, REQUIREMENTS, API_SPEC, USER_FLOWS, AUTH0, DECISIONS e README. FastAPI valida o indicador assinado antes de acessar o banco. Web e Expo orientam novo login. Sem migração ou alteração estrutural do OpenAPI.
+- Action e testes em infra/auth0. Código conferido no editor e ativação confirmada no Post Login do tenant Dev. A CI web executa os testes da Action. Sem alteração de produção.
+- Antes da correção, os novos testes falharam no backend e no Expo. Depois passaram 38 testes de backend com PostgreSQL, Ruff, formatação, mypy, 11 testes Expo, 2 web, 2 da Action, tipos dos dois clientes e build web. Registros de usuários preservados. Reiniciados os serviços locais com dois perfis existentes. Saúde 200, consulta anônima 401 e página inicial 200.
+- Próxima ação é testar o token novo de uma conta verificada e a recusa de um alias pendente em sessão real. A renovação com a Action e o aplicativo nativo atualizado ainda precisam de prova real. Preservar o link reservado para expiração e a pendência iOS.

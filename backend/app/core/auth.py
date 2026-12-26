@@ -79,6 +79,8 @@ def verify_token(token: str) -> Identity:
         or len(claims["sub"]) > 255
     ):
         raise unauthorized()
+    if claims.get("https://api.fithub.test/email_verified") is not True:
+        raise HTTPException(403, "EMAIL_VERIFICATION_REQUIRED")
     return Identity(issuer, claims["sub"])
 
 

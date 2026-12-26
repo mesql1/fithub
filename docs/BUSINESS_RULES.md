@@ -71,6 +71,7 @@ Não há reabertura de estado terminal no MVP. Uma operação terminal repetida 
 | RN-42 | Exclusão de conta ou indisponibilidade da origem não apaga automaticamente a cópia de outro usuário; referências podem ser tombstones sem dados pessoais indevidos. Política legal, de licença, moderação e retenção deve ser definida antes de publicar. |
 | RN-43 | Imagens e referências de exercício necessárias a versões/snapshots não são fisicamente removidas sem política de retenção e anonimização; privacidade prevalece sobre URL antiga. |
 | RN-44 | Templates são estruturas de divisões e não tipos rígidos de plano. Usuário pode renomear/reordenar/adicionar/remover divisões. Não impor dias fixos ou prescrição automática. |
+| RN-45 | A API exige e-mail confirmado para criar, ler ou editar o perfil. | Aceitar a confirmação informada pelo Auth0 para senha e Google. A sessão do provedor sozinha não libera acesso. |
 
 ### Matriz mínima de autorização (MVP)
 | Operação | Visitante | Autenticado não proprietário | Proprietário |

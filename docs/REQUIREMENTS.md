@@ -15,7 +15,7 @@ Nome provisório. Requisitos abaixo são baselines de planejamento; não são ev
 ### Identidade e perfil (M01)
 | ID | Requisito | Critério de aceitação |
 |---|---|---|
-| RF-001 | Cadastro e validação de identidade pelo mecanismo escolhido. | Identidade válida cria uma conta única; duplicação não cria segunda conta; falha retorna orientação segura. |
+| RF-001 | Cadastro e validação de identidade pelo mecanismo escolhido. | Acesso ao perfil exige confirmação de e-mail assinada pelo provedor (RN-45). Identidade válida cria uma conta única; duplicação não cria segunda conta; falha retorna orientação segura. |
 | RF-002 | Login, logout e restauração de sessão autenticada. | Credencial válida permite acesso; inválida não permite; logout invalida/encerra a sessão correspondente e limpa estado privado local quando seguro. |
 | RF-003 | Recuperação de acesso. | Titular pode iniciar recuperação; identificadores não existentes não são revelados indevidamente; credencial/link de recuperação expirado ou usado não funciona. |
 | RF-004 | Perfil configurável: nome de exibição, identificador público único, bio e avatar opcionais. | Titular edita os campos válidos; terceiro não edita; identidade privada não aparece na resposta pública. |

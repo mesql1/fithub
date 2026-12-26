@@ -22,7 +22,7 @@ ISSUER = "https://tenant.example.com/"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 
-def token(**claims: object) -> str:
+def token(*, verified: object = True, **claims: object) -> str:
     now = int(time.time())
     payload = {
         "iss": ISSUER,
@@ -32,6 +32,8 @@ def token(**claims: object) -> str:
         "iat": now,
         "exp": now + 60,
     }
+    if verified is not ...:
+        payload["https://api.fithub.test/email_verified"] = verified
     return jwt.encode(
         {**payload, **claims}, KEY, algorithm="RS256", headers={"kid": "test"}
     )
@@ -72,6 +74,28 @@ def test_invalid_token(client: TestClient, claims: dict[str, object]) -> None:
         )
     assert response.status_code == 401
     assert "auth0|" not in response.text
+
+
+@pytest.mark.parametrize("azp", ["web", "native"])
+@pytest.mark.parametrize("verified", [False, ..., None, "true", 1])
+def test_requires_verified_email(
+    client: TestClient, azp: str, verified: object
+) -> None:
+    bearer = token(azp=azp, verified=verified, email_verified=True)
+    headers = {"Authorization": "Bearer " + bearer, "Idempotency-Key": str(uuid4())}
+    path = "/api/v1/me"
+    with patch("app.core.auth.PyJWKClient.get_signing_key_from_jwt") as lookup:
+        lookup.return_value.key = KEY.public_key()
+        for response in (
+            client.get(path, headers=headers),
+            client.post(
+                path, headers=headers, json={"handle": "runner", "display_name": "Ana"}
+            ),
+            client.patch(path, headers=headers, json={"bio": "test"}),
+        ):
+            assert response.status_code == 403
+            assert response.json()["code"] == "EMAIL_VERIFICATION_REQUIRED"
+            assert response.headers["cache-control"] == "no-store"
 
 
 def test_clients(client: TestClient) -> None:

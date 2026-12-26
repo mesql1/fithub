@@ -12,6 +12,9 @@ async function readProfile() {
       signal: AbortSignal.timeout(7000),
     });
     if (response.status === 200 && data?.id) return { profile: data };
+    if (response.status === 403 && error?.code === "EMAIL_VERIFICATION_REQUIRED") {
+      return { message: "Confirme seu e-mail pelo link recebido. Se já confirmou, encerre a sessão e entre novamente." };
+    }
     if (response.status === 404 && error?.code === "PROFILE_NOT_FOUND") {
       return { message: "Esta conta ainda não tem perfil (404).", missing: true };
     }

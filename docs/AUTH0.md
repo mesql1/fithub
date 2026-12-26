@@ -11,7 +11,8 @@ O arquivo local backend/.env contém o emissor e os identificadores dos dois cli
 1. Em um tenant de desenvolvimento, registrar uma API com identificador próprio e RS256. Usar o perfil de access token Auth0 que inclui azp. Verificar o formato emitido antes de integrar outro perfil de token.
 2. Criar dois clientes diferentes. Para [Next.js](https://auth0.com/docs/quickstart/webapp/nextjs), usar Regular Web Application com sessão no servidor. Para [Expo](https://auth0.com/docs/quickstart/native/react-native), usar Native com Authorization Code e PKCE sem segredo no aplicativo. Registrar URLs exatas de callback e logout de cada cliente quando definidas. Não usar curingas.
 3. Em backend/.env, definir AUTH0_ISSUER com HTTPS e barra final, AUTH0_AUDIENCE com o identificador da API e AUTH0_WEB_CLIENT_ID e AUTH0_MOBILE_CLIENT_ID com os IDs dos clientes. O backend não precisa dos segredos dos clientes para [validar o token](https://auth0.com/docs/secure/tokens/access-tokens/validate-access-tokens).
-4. Usar Universal Login com duas contas de teste. Conferir cadastro, verificação de e-mail conforme política do tenant, login e retorno ao destino interno. Solicitar audience da API. Usar access token em Authorization Bearer. Não registrar tokens, senhas, cookies ou links de recuperação no repositório.
+4. Vincular a [Action de verificação](../infra/auth0/verified-email.js) ao gatilho Post Login e aplicar. Para outro ambiente, ajustar o filtro de audiência da Action e manter o nome da claim alinhado com o FastAPI. Emitir novo token após a mudança.
+5. Usar Universal Login com duas contas de teste. Conferir cadastro, verificação de e-mail conforme política do tenant, login e retorno ao destino interno. Solicitar audience da API. Usar access token em Authorization Bearer. Não registrar tokens, senhas, cookies ou links de recuperação no repositório.
 
 ## Roteiro de aceite real
 
@@ -84,7 +85,7 @@ O logout retornou ao aplicativo com “Sessão encerrada”. Uma nova tentativa 
 
 | Requisito | Evidência disponível | O que falta demonstrar |
 |---|---|---|
-| RF-001 · cadastro | Cadastro no provedor relatado pelo responsável. Com PostgreSQL e tokens locais, a API cria um perfil privado, aceita a repetição idempotente e recusa duplicação. | Verificação ativa, sem Action de bloqueio. A API local aceita o sinal falso ou ausente. Login e consulta autenticada funcionaram antes e depois da confirmação. Definir se o acesso ao perfil deve exigir e-mail confirmado. |
+| RF-001 · cadastro | Cadastro no provedor relatado pelo responsável. Com PostgreSQL e tokens locais, a API cria um perfil privado, aceita a repetição idempotente e recusa duplicação. | RN-45 implementada no FastAPI com Action ativa em Dev. Repetir a prova real antes e depois da confirmação com novo token. |
 | RF-002 · sessão | Next.js e Expo Android retornaram do login, consultaram a API e voltaram a exigir credenciais após logout. A prova Python validou renovação, recusa após revogação e 401 após expiração. O token permaneceu aceito após a saída web até perto da expiração (ver medição abaixo). | Na T03, testar restauração após reinício, falha de renovação e limpeza de estado na troca de conta. Na T07, incluir operações locais pendentes. |
 | RF-003 · recuperação | Entrega, troca de senha, login com a nova senha, recusa de reutilização e resposta genérica para endereço desconhecido registrados. | Verificar a recusa do link reservado após cinco dias completos sem uso. Não solicitar outro link no intervalo. |
 | RF-004 · perfil | A API persistiu os cinco campos editáveis, preservou o perfil após repetição do cadastro e rejeitou alterações inválidas. | Bio validada com sessão real. Validar as telas na T03, avatar com mídia e projeção pública na T09. |
@@ -122,7 +123,7 @@ O fim da sessão ocorreu entre o início da saída e a primeira conferência. O 
 
 Para RF-002, distinguir o encerramento da sessão no cliente da invalidação de uma cópia do token. A [proposta do ADR-007](DECISIONS.md) combina tokens curtos e consulta de estado por sessão para bloquear imediatamente um dispositivo. Essa consulta exige estado compartilhado. Desativar a conta inteira afetaria os outros dispositivos.
 
-### RF-001 · verificação de e-mail
+### RF-001 · histórico anterior à RN-45
 
 Na conexão de senha do tenant Dev, o atributo e-mail aparece como obrigatório no cadastro e com verificação ativa. Os modelos de link e código estão habilitados. Isso não comprova qual mensagem foi entregue nem que o login exige confirmação. O fluxo Post Login estava vazio. Antes do novo cadastro, os filtros avançados email_verified:true e email_verified:false retornaram duas e zero contas, respectivamente.
 
@@ -135,3 +136,9 @@ Para validar de ponta a ponta, cadastrar uma conta descartável com endereço co
 **Prova real antes da confirmação.** O titular relatou o recebimento do e-mail. O filtro email_verified:false retornou uma única conta de senha com alias e login registrado. A sessão web exibiu o resultado de GET /api/v1/me duas vezes, com HTTP 404 PROFILE_NOT_FOUND. A API aceitou o token e procurou o perfil. A ausência de perfil foi mantida para comparar após confirmar o endereço e entrar novamente. Criação e edição com essa conta real não foram testadas.
 
 **Prova real após a confirmação.** Após confirmar o endereço e entrar novamente, o mesmo cadastro apareceu em email_verified:true com mais de um login. O filtro email_verified:false não retornou contas. A tela inicial da sessão e a nova consulta a GET /api/v1/me mostraram 404 PROFILE_NOT_FOUND. A autenticação e a consulta ao próprio perfil funcionaram nos dois estados. A verificação do endereço não criou um perfil automaticamente. A prova real não avaliou escrita nem inspecionou claims do token.
+
+### RF-001 · política atual de confirmação obrigatória
+
+A Action FitHub Verified Email Dev está vinculada ao Post Login. Ela usa o estado de verificação do Auth0 para definir uma [claim personalizada](https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims) somente no access token da API Dev. Não acrescenta o endereço. A decisão de acesso cabe ao FastAPI. Um usuário autenticado pode receber 403. Para diagnóstico, se a conta já estiver confirmada, repetir o login e conferir o vínculo e a audiência da Action sem registrar o token.
+
+Para testar, cadastrar um alias novo e observar a orientação de confirmação sem botão de cadastro do perfil. Confirmar o endereço, sair e entrar novamente. Para um perfil ainda inexistente, esperar 404 PROFILE_NOT_FOUND e a opção de cadastro. Repetir com Google verificado e conferir a renovação antes de produção. O token reflete o estado na emissão.

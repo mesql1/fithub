@@ -141,3 +141,7 @@ adb.exe -s emulator-5554 shell am force-stop test.fithub.identity
 if($LASTEXITCODE){throw 'Preferências existentes preservadas'}
 adb.exe -s emulator-5554 shell am start -W -n test.fithub.identity/.MainActivity
 ```
+
+### Verificação de e-mail da T02
+
+Para acesso ao perfil, siga [a configuração da Action no Auth0 Dev](docs/AUTH0.md#ambiente-de-desenvolvimento) e entre novamente. Para testar a Action localmente, execute `node --test infra/auth0/verified-email.test.mjs` na raiz com Node 24. O endpoint público de saúde continua independente de credenciais.

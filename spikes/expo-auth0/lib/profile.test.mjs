@@ -17,6 +17,7 @@ for (const [status, code, expected] of [
   [404, "NOT_FOUND", "failed"],
   [401, "INVALID_TOKEN", "denied"],
   [403, "FORBIDDEN", "denied"],
+  [403, "EMAIL_VERIFICATION_REQUIRED", "unverified"],
   [503, "UNAVAILABLE", "failed"],
 ]) {
   test(`GET /me ${status} ${code ?? ""}`, async () => {

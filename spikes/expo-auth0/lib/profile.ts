@@ -11,7 +11,7 @@ export function apiOrigin(value?: string) {
 }
 
 export type Profile = { id: string; handle: string; bio: string };
-type Result = Profile | "missing" | "denied" | "failed";
+type Result = Profile | "missing" | "unverified" | "denied" | "failed";
 const testBio = "Edição confirmada pelo Android";
 
 export async function profileStatus(token: string, transport = fetch, editId?: string): Promise<Result> {
@@ -34,6 +34,7 @@ export async function profileStatus(token: string, transport = fetch, editId?: s
       return { id: data.id, handle: data.handle, bio: data.bio };
     }
     if (response.status === 404 && error?.code === "PROFILE_NOT_FOUND") return "missing";
+    if (response.status === 403 && error?.code === "EMAIL_VERIFICATION_REQUIRED") return "unverified";
     if (response.status === 401 || response.status === 403) return "denied";
     return "failed";
   } catch {
