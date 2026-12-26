@@ -245,3 +245,8 @@
 
 - O titular informou o cadastro e o login com um novo alias. Na sessão web, tanto a abertura quanto a recarga de /identity exibiram a orientação de confirmação e ocultaram o botão de criar perfil. O Next.js exibe essa mensagem para GET /api/v1/me com 403 EMAIL_VERIFICATION_REQUIRED.
 - Validação manual de leitura. As três verificações do GitHub Actions de 4443ff7 passaram, incluindo mobile. Atualizado apenas TASKS.md. Próxima prova é confirmar esse endereço, sair e entrar com o mesmo alias. Esperar 404 PROFILE_NOT_FOUND e a opção de criar perfil.
+
+### T02 · RN-45 · liberação após confirmação
+
+- O titular confirmou o novo alias pelo link recebido. Na sessão web, a consulta e a recarga exibiram 404 PROFILE_NOT_FOUND com o botão de cadastro habilitado. Comparação com o bloqueio registrado em 9ed9b48 concluída. A prova terminou antes da criação do perfil.
+- Atualizados AUTH0.md e TASKS.md. Validação manual no navegador e git diff --check. Próxima prova é repetir a consulta com Google verificado após a ativação da Action. Seguem pendentes a renovação real com a nova regra, a validação nativa e a expiração do link de recuperação reservado.
