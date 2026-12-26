@@ -240,3 +240,8 @@
 
 - Prova de 4443ff7. A sessão anterior à ativação exibiu a orientação de confirmação. Após nova autorização do FitHub Web com a sessão do provedor, a conta já verificada recebeu 404 PROFILE_NOT_FOUND, confirmando a passagem pela nova regra. Nenhum perfil criado. CI web e backend aprovadas, mobile na fila durante a conferência.
 - Evidência manual registrada apenas em TASKS.md. Próxima prova é entrar com novo alias ainda pendente, observar o bloqueio, confirmar o e-mail e repetir o login. A recusa do token antigo cobre ausência de indicador, sem demonstrar sozinha o caso de e-mail pendente.
+
+### T02 · RN-45 · bloqueio do novo cadastro antes da confirmação
+
+- O titular informou o cadastro e o login com um novo alias. Na sessão web, tanto a abertura quanto a recarga de /identity exibiram a orientação de confirmação e ocultaram o botão de criar perfil. O Next.js exibe essa mensagem para GET /api/v1/me com 403 EMAIL_VERIFICATION_REQUIRED.
+- Validação manual de leitura. As três verificações do GitHub Actions de 4443ff7 passaram, incluindo mobile. Atualizado apenas TASKS.md. Próxima prova é confirmar esse endereço, sair e entrar com o mesmo alias. Esperar 404 PROFILE_NOT_FOUND e a opção de criar perfil.
