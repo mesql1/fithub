@@ -39,6 +39,9 @@ test("protects identity and keeps access tokens server-side", { timeout: 20_000 
     assert.equal(privatePage.status, 307);
     assert.equal(privatePage.headers.get("location"), "/auth/login?returnTo=%2Fidentity");
 
+    const isolation = await fetch(origin + "/isolation", { redirect: "manual" });
+    assert.equal(isolation.status, 404);
+
     const tokenEndpoint = await fetch(origin + "/auth/access-token", { redirect: "manual" });
     assert.equal(tokenEndpoint.status, 404);
   } finally {

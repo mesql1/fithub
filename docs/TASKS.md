@@ -196,3 +196,10 @@
 - No Next.js, a segunda conta recebeu 404 antes do cadastro. A criação e a repetição devolveram o mesmo UUID para essa conta, distinto do primeiro. Nova leitura na web confirmou a bio vazia. Uma nova consulta pelo Android com a primeira conta preservou o UUID original e a bio preenchida.
 - PostgreSQL descartável com dois perfis privados, dois vínculos, dois titulares distintos e uma bio vazia. Verificação manual da prova 17fde9d. Atualizados AUTH0 e TASKS. Nenhum dado de identificação registrado.
 - Próxima ação é verificar a recusa de troca explícita de titular com sessão real. A prova acima cobriu o uso normal de duas sessões. A tentativa de enviar outro ID no PATCH foi testada até aqui com tokens locais.
+
+### T02 · recusa de troca de titular com sessão Auth0 real
+
+- Em spikes/next-auth0, adicionei app/isolation/page.tsx para a prova local e estendi tests/anonymous.test.mjs para exigir 404 nessa rota no build de produção. Procedimento em AUTH0.md. Sem alteração do contrato ou do esquema.
+- Com a segunda sessão web, a API recusou o PATCH com id do primeiro perfil e bio de teste. HTTP 422, INVALID_FIELD no campo id e Cache-Control no-store. GET antes e depois idênticos. O resumo SHA-256 dos dois registros completos de users em ordem de id permaneceu igual no PostgreSQL descartável.
+- Em cópia isolada sem credenciais, pnpm build, pnpm typecheck e pnpm test passaram (2/2). O pacote não define lint. Servidor temporário encerrado.
+- Próxima ação é medir a validade residual do access token após logout. Ainda pendentes a política de verificação de e-mail, a expiração do link de recuperação preservado e a prova nativa em iOS.
