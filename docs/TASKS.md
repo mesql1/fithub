@@ -179,3 +179,8 @@
 - Em spikes/next-auth0, cadastro local com sessão e origem verificadas, repetição idempotente e comparação do UUID no servidor. Em spikes/expo-auth0, leitura e preenchimento explícito da bio pelo titular com token em memória. Os dois clientes exibem identificador e bio para comparação. Roteiro em AUTH0.md.
 - Build Next.js, TypeScript nos dois clientes, 2 testes web e 10 mobile passaram. Exportação Android concluída e pacote servido ao FitHub35 pela cópia local atualizada. Banco fithub_test iniciado sem perfis, Alembic upgrade head e GET /health aprovados. Sem mudança de contrato ou esquema.
 - Aguardando login da primeira conta de teste na web para verificar cadastro, leitura e edição no Android e nova leitura na web. Depois repetir o isolamento com outra identidade. Os testes automatizados das mutações usaram respostas simuladas.
+
+### T02 · cadastro web com Auth0 real
+
+- Em 17fde9d, a primeira conta autenticada no Next.js recebeu 404 antes do cadastro. O servidor confirmou dois POST com a mesma chave, ambos com 201 e o mesmo UUID. Nova consulta na web confirmou o identificador e a bio vazia. No PostgreSQL descartável, contagem de um perfil, um vínculo e uma associação privada com bio vazia.
+- CI web e backend aprovadas. Apenas registro documental nesta etapa. Próxima ação é entrar no FitHub35 com a mesma identidade e método de login, comparar o UUID, preencher a bio no Android e consultar novamente na web. Depois testar o isolamento com a segunda conta.
