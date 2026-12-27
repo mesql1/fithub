@@ -317,3 +317,9 @@
 
 - Após a falha de conexão, a nova entrada com a mesma conta retornou o perfil esperado no Android e no Brave. Com a API disponível, o aplicativo confirmou a saída e ocultou o perfil. A contagem de revoked_sessions subiu de um para dois. Uma nova leitura no Brave preservou o perfil original.
 - Prova manual com Auth0 Dev e PostgreSQL de teste. Apenas documentação alterada. Próxima ação é entrar no Android com outra conta, mantendo o Brave na original, e comparar os perfis. A troca de titular continua pendente.
+
+### 27/12/2026 · troca de conta no Android
+
+- [Prova de isolamento](AUTH0.md#rf-005--troca-de-conta-no-android-em-27122026) com Auth0 Dev. Nova conta autenticada sem perfil no Android, sem dados visíveis da conta anterior. O Brave manteve o perfil original. As duas sessões ficaram abertas.
+- Apenas documentação alterada. Passaram os 17 testes de lib/profile.test.mjs no Expo e os dois testes de isolamento e ciclo do perfil em tests/test_identity.py com PostgreSQL e rollback. Diff e link conferidos.
+- Próxima ação de aceite é conferir RF-003 em 28/12 após 432000 segundos completos desde a emissão. Preservar o link até lá. Para ampliar RF-005, testar a troca entre dois perfis já cadastrados. A corrida entre saída e renovação com o provedor e a prova iOS continuam pendentes.

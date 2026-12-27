@@ -174,3 +174,9 @@ O Brave e o Android consultaram o mesmo perfil logo após a saída e novamente d
 Na prova f1c232e, o emulador FitHub35 consultou o perfil com sucesso. Removemos apenas o encaminhamento ADB da porta 8000 e confirmamos a recusa de conexão. Metro e internet permaneceram disponíveis. Ao encerrar a sessão, o perfil desapareceu durante a espera. O aplicativo exibiu “Sessão local encerrada. Saída remota não confirmada.” e habilitou a entrada. O Brave continuou consultando o mesmo perfil.
 
 Restauramos o encaminhamento e o emulador recebeu HTTP 200 de /health. O aplicativo permaneceu desconectado. A contagem em revoked_sessions ficou em um antes e depois da prova. A API não recebeu a saída e não bloqueou essa sessão. Um token de acesso já emitido pode continuar válido até expirar. Não medimos a revogação no Auth0 nem simulamos interrupção total da internet.
+
+### RF-005 · troca de conta no Android em 27/12/2026
+
+Após a saída online da conta com perfil, a nova entrada no mesmo emulador mostrou token aceito e ausência de perfil. Consultar novamente manteve esse resultado. O cliente só apresenta essa mensagem para HTTP 404 com código PROFILE_NOT_FOUND. O identificador, o nome de usuário e a bio anteriores não apareceram. No Brave, recarregar a página e repetir a consulta preservou o identificador do perfil original.
+
+A prova cobre a troca de uma conta com perfil para outra sem perfil. Não criamos nem editamos perfis. A comparação visual entre dois perfis preenchidos no mesmo aparelho permanece fora desta execução.
