@@ -312,3 +312,8 @@
 
 - RF-002 aprovado para [indisponibilidade da API](AUTH0.md#rf-002--saída-android-com-api-indisponível-em-27122026). Perfil ocultado imediatamente, aviso de saída remota não confirmada e sessão do Brave preservada. Porta restaurada, saúde 200 pelo emulador e aplicativo desconectado. Nenhum bloqueio novo no PostgreSQL. A revogação remota não foi comprovada.
 - Apenas documentação alterada. Em spikes/expo-auth0, node --test lib/profile.test.mjs passou nos 17 testes. Verificados diff e link. Próxima prova é entrar no Android com outra conta de teste e verificar isolamento. RF-003 aguarda cinco dias completos. Corrida entre saída e renovação e prova iOS seguem pendentes.
+
+### 27/12/2026 · nova entrada e saída online no Android
+
+- Após a falha de conexão, a nova entrada com a mesma conta retornou o perfil esperado no Android e no Brave. Com a API disponível, o aplicativo confirmou a saída e ocultou o perfil. A contagem de revoked_sessions subiu de um para dois. Uma nova leitura no Brave preservou o perfil original.
+- Prova manual com Auth0 Dev e PostgreSQL de teste. Apenas documentação alterada. Próxima ação é entrar no Android com outra conta, mantendo o Brave na original, e comparar os perfis. A troca de titular continua pendente.
