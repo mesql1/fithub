@@ -297,3 +297,8 @@
 - RF-004 corrigido em schemas.py, openapi.json e api.generated.ts. RF-002 recebeu a migração c6ee4232f813, validação de sessão, saída individual, Action e ajustes nos dois clientes. [ADR-007](DECISIONS.md), [auditoria atualizada](AUDIT_T02.md) e [procedimento](../README.md). Configuração autorizada aplicada somente no Auth0 Dev.
 - 71 testes locais aprovados. PostgreSQL e backend 47, Action 3, Next.js 4 e Expo 17. Ruff, formatação, mypy, TypeScript dos dois clientes, build web e Alembic check passaram. Upgrade, downgrade base e novo upgrade validados em banco temporário removido. Serviços locais reiniciados. Saúde ok, Edit com cinco strings, logout anônimo 401, página inicial 200 e perfil anônimo 307.
 - Próxima ação é repetir login, renovação e saída real em duas sessões web independentes e uma Android. Confirmar isolamento e expiração. A prova web perde sessões ao reiniciar. Renovação real com a nova Action, retorno após falha, cliente nativo e iOS ainda precisam de evidência. Em 28/12 conferir RF-003 após 432000 segundos completos desde a emissão. Preservar o link. T02 continua em aceite parcial.
+
+### 27/12/2026 · renovação web real após f1c232e
+
+- GitHub Actions aprovou backend, web e mobile em f1c232e. Com o Auth0 Dev atualizado, o perfil privado permaneceu acessível com o mesmo UUID após mais de dez minutos sem novo login. Duas consultas após o prazo. A prova valida a renovação na web. Não mede o identificador interno da sessão.
+- Antes da saída, nenhuma sessão revogada na base de teste. Preservar a primeira sessão. Próxima ação é entrar com a mesma conta em um navegador independente e no emulador Android FitHub35, encerrar só uma sessão e verificar os outros acessos e renovações. RF-003 e iOS seguem pendentes.

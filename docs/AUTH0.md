@@ -158,3 +158,7 @@ Para testar, cadastrar um alias novo e observar a orientação de confirmação 
 O teste usou acesso offline temporário com os prazos originais de 86400 e 7200 segundos. O painel recarregado confirmou a restauração do acesso offline para desligado. Logout concluído e processo encerrado. A comparação de perfis foi uma instrumentação temporária local. O roteiro de 120 segundos acima cobre a expiração em outra execução.
 
 **Android após a RN-45.** No FitHub35 (Android 15), a conta verificada com perfil existente recebeu 200. Para o novo cadastro, o app pediu a confirmação do endereço (403 EMAIL_VERIFICATION_REQUIRED). Após a confirmação relatada pelo titular, a tela exibiu Token aceito e 404 PROFILE_NOT_FOUND. Consultar novamente reproduziu a mensagem em cada etapa. A API autorizou a leitura e o perfil segue por criar.
+
+### RF-002 · renovação web de 27/12/2026
+
+Com f1c232e e a política de 600 segundos, a consulta do perfil em 127.0.0.1:3000 funcionou antes das 03h35 UTC. Após 03h45min27s UTC, recarregar a página e consultar novamente retornou o mesmo perfil sem redirecionar ao login. O backend rejeita tokens expirados e limita a duração a 600 segundos. O resultado evidencia renovação automática. A comparação se limitou ao identificador do perfil exibido. Ainda é preciso testar a saída com os demais clientes ativos.
