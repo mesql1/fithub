@@ -302,3 +302,8 @@
 
 - GitHub Actions aprovou backend, web e mobile em f1c232e. Com o Auth0 Dev atualizado, o perfil privado permaneceu acessível com o mesmo UUID após mais de dez minutos sem novo login. Duas consultas após o prazo. A prova valida a renovação na web. Não mede o identificador interno da sessão.
 - Antes da saída, nenhuma sessão revogada na base de teste. Preservar a primeira sessão. Próxima ação é entrar com a mesma conta em um navegador independente e no emulador Android FitHub35, encerrar só uma sessão e verificar os outros acessos e renovações. RF-003 e iOS seguem pendentes.
+
+### 27/12/2026 · isolamento de três sessões reais
+
+- RF-002 em f1c232e. [Prova em AUTH0](AUTH0.md#rf-002--isolamento-real-em-três-sessões-em-27122026). Após a saída de uma sessão web, a rota privada voltou a exigir login, o PostgreSQL registrou um bloqueio e o Brave e o Android renovaram o acesso ao mesmo perfil após mais de 600 segundos. As duas sessões foram mantidas. Apenas documentação alterada. Conferência do diff e do vínculo entre documentos.
+- Próxima prova recomendada é a saída mobile com falha remota e troca de conta. Antes de produção, validar a corrida de renovação e saída com o provedor. RF-003 aguarda cinco dias completos desde a emissão do link reservado. A prova iOS continua separada.

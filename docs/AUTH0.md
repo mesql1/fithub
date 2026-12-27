@@ -162,3 +162,9 @@ O teste usou acesso offline temporário com os prazos originais de 86400 e 7200 
 ### RF-002 · renovação web de 27/12/2026
 
 Com f1c232e e a política de 600 segundos, a consulta do perfil em 127.0.0.1:3000 funcionou antes das 03h35 UTC. Após 03h45min27s UTC, recarregar a página e consultar novamente retornou o mesmo perfil sem redirecionar ao login. O backend rejeita tokens expirados e limita a duração a 600 segundos. O resultado evidencia renovação automática. A comparação se limitou ao identificador do perfil exibido. Ainda é preciso testar a saída com os demais clientes ativos.
+
+### RF-002 · isolamento real em três sessões em 27/12/2026
+
+Com a versão f1c232e, duas sessões web em navegadores independentes e uma no emulador Android FitHub35 consultaram o mesmo perfil privado. Às 03h49 UTC, a saída pelo navegador integrado voltou à página inicial. A próxima tentativa de abrir o perfil levou ao login do Auth0. A contagem de revoked_sessions em fithub_test passou de zero a um.
+
+O Brave e o Android consultaram o mesmo perfil logo após a saída e novamente depois das 04h00 UTC, sem solicitar login. O intervalo excedeu os 600 segundos de validade máxima. A prova confirma que os demais acessos sobreviveram à saída e puderam renovar. A recusa direta de JWTs da sessão revogada é coberta por test_individual_logout com tokens de teste. Não houve captura ou reapresentação de credenciais reais nem corrida induzida contra o provedor.
