@@ -37,7 +37,7 @@ export default async function IdentityPage() {
       </section> : <p>{message}</p>}
       <Registration available={!!missing && process.env.FITHUB_API_URL === "http://127.0.0.1:8000"} />
       <a href="/identity">Consultar novamente</a>{" · "}
-      <a href="/auth/logout">Encerrar sessão</a>
+      <form method="post" action="/auth/logout"><button>Encerrar sessão</button></form>
     </>
   );
 }

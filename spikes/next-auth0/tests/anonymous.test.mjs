@@ -42,6 +42,10 @@ test("protects identity and keeps access tokens server-side", { timeout: 20_000 
     const isolation = await fetch(origin + "/isolation", { redirect: "manual" });
     assert.equal(isolation.status, 404);
 
+    for (const options of [{}, { method: "POST", headers: { origin: "https://other.example" } }]) {
+      assert.equal((await fetch(origin + "/auth/logout", options)).status, 403);
+    }
+
     const tokenEndpoint = await fetch(origin + "/auth/access-token", { redirect: "manual" });
     assert.equal(tokenEndpoint.status, 404);
   } finally {
@@ -68,4 +72,38 @@ test("registration repeats the same request and checks the returned identity", a
     assert.equal(requests.length, result === "conflict" ? 1 : 2);
     if (requests.length === 2) assert.deepEqual(requests[0], requests[1]);
   }
+});
+
+test("server sessions expire, isolate data and cannot be revived by late writes", async (t) => {
+  const { SessionStore, inactivityDuration, absoluteDuration } = await import("../lib/sessions.ts");
+  const store = new SessionStore();
+  t.mock.timers.enable({ apis: ["Date"], now: 1000 });
+  const session = { internal: { createdAt: 1 }, tokenSet: { accessToken: "test" } };
+  await store.set("a", session);
+  await store.set("b", session);
+  (await store.get("a")).tokenSet.accessToken = "changed";
+  assert.equal((await store.get("a")).tokenSet.accessToken, "test");
+  await store.delete("a");
+  assert.equal(await store.update("a", session), false);
+  assert.equal(await store.get("a"), null);
+  assert.ok(await store.get("b"));
+  t.mock.timers.tick(inactivityDuration * 1000);
+  assert.equal(await store.get("b"), null);
+  await store.set("c", { ...session, internal: { createdAt: inactivityDuration + 2 - absoluteDuration } });
+  t.mock.timers.tick(1000);
+  assert.equal(await store.get("c"), null);
+});
+
+test("concurrent refresh and logout serialize even on failure", async () => {
+  const { serialized } = await import("../lib/sessions.ts");
+  const events = [];
+  const refresh = serialized("a", async () => {
+    events.push("refresh");
+    await new Promise(done => setImmediate(done));
+    events.push("failed");
+    throw Error("offline");
+  });
+  const logout = serialized("a", async () => events.push("logout"));
+  await Promise.all([assert.rejects(refresh), logout]);
+  assert.deepEqual(events, ["refresh", "failed", "logout"]);
 });

@@ -4,18 +4,41 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.auth import Identity, current_identity
+from app.core.auth import Identity, current_identity, logout_identity, unauthorized
 from app.core.db import database
 
-from .models import AuthIdentity, User
+from .models import AuthIdentity, RevokedSession, User
 from .schemas import Edit, Profile, Register
 
 router = APIRouter(prefix="/api/v1", tags=["identity"])
-Principal = Annotated[Identity, Depends(current_identity)]
 Database = Annotated[Session, Depends(database)]
+
+
+@router.post("/session/logout", status_code=204)
+def logout(
+    identity: Annotated[Identity, Depends(logout_identity)], db: Database
+) -> None:
+    db.execute(
+        insert(RevokedSession)
+        .values(session_id=identity.session_id, client=identity.client)
+        .on_conflict_do_nothing()
+    )
+    db.commit()
+
+
+def active_session(
+    identity: Annotated[Identity, Depends(current_identity)], db: Database
+) -> Identity:
+    if db.get(RevokedSession, (identity.session_id, identity.client)):
+        raise unauthorized()
+    return identity
+
+
+Principal = Annotated[Identity, Depends(active_session)]
 
 
 def lookup(identity: Identity, db: Session) -> User | None:

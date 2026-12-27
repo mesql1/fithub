@@ -22,6 +22,8 @@ from app.modules.identity.models import User
 from auth_probe import check_token_lifecycle
 
 ISSUER = "https://tenant.example.com/"
+SESSION = "https://api.fithub.test/session_id"
+LOGIN = str(uuid4())
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 
@@ -33,6 +35,7 @@ def token(*, verified: object = True, **claims: object) -> str:
         "sub": "auth0|1",
         "azp": "web",
         "iat": now,
+        SESSION: LOGIN,
         "exp": now + 60,
     }
     if verified is not ...:
@@ -61,6 +64,9 @@ def test_no_credentials(client: TestClient) -> None:
     "claims",
     [
         {"exp": 1},
+        {"exp": int(time.time()) + 3600},
+        {SESSION: None},
+        {SESSION: "invalid"},
         {"iss": "https://other.example.com/"},
         {"aud": "web"},
         {"sub": ""},
@@ -356,3 +362,56 @@ def test_profile_isolation(client: TestClient, profile_db: Connection) -> None:
     assert client.get(path, headers=a).status_code == 403
     assert client.patch(path, headers=a, json={"bio": "blocked"}).status_code == 403
     assert client.get(path, headers=b).status_code == 200
+
+
+@pytest.mark.usefixtures("profile_db")
+def test_individual_logout(client: TestClient) -> None:
+    def headers(**claims: object) -> dict[str, str]:
+        return {"Authorization": "Bearer " + token(**claims)}
+
+    path = "/api/v1/me"
+    first = headers()
+    renewed = headers(jti="rotated")
+    other = headers(**{SESSION: str(uuid4())})
+    mobile = headers(azp="native")
+    assert (
+        client.post(
+            path,
+            headers={**first, "Idempotency-Key": str(uuid4())},
+            json={"handle": "tester", "display_name": "Ana"},
+        ).status_code
+        == 201
+    )
+    for _ in range(2):
+        assert client.post("/api/v1/session/logout", headers=first).status_code == 204
+    for blocked in (first, renewed, headers(jti="late")):
+        assert client.get(path, headers=blocked).status_code == 401
+        assert (
+            client.patch(path, headers=blocked, json={"bio": "denied"}).status_code
+            == 401
+        )
+    for valid in (other, mobile):
+        assert client.get(path, headers=valid).json()["bio"] == ""
+    assert (
+        client.post(
+            "/api/v1/session/logout", headers=headers(verified=False, azp="native")
+        ).status_code
+        == 204
+    )
+    assert client.get(path, headers=mobile).status_code == 401
+
+
+def test_patch_schema() -> None:
+    from pydantic import ValidationError
+
+    from app.modules.identity.schemas import Edit
+
+    schema = app.openapi()["components"]["schemas"]["Edit"]
+    assert not schema.get("required")
+    assert Edit().model_dump(exclude_unset=True) == {}
+    assert Edit(bio="").model_dump(exclude_unset=True) == {"bio": ""}
+    for name, field in schema["properties"].items():
+        assert field["type"] == "string"
+        assert "default" not in field
+        with pytest.raises(ValidationError):
+            Edit.model_validate({name: None})

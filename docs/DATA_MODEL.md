@@ -140,3 +140,7 @@ Rolagem de retenção/exclusão definida antes de release: conservar referência
 1. users/auth_identities; 2. media/catalog/plans/drafts; 3. snapshots/versions/disclosure/origins (partes necessárias a sessões já na Fase A); 4. sessões/exercícios/logs/recibos; 5. favoritos/queries públicas; 6. denúncias/data requests/jobs conforme feature. Cada migration pequena, reversibilidade segura quando possível, teste upgrade desde banco vazio e versão anterior.
 - Verificar concorrência de sessão única, publicação, idempotência, snapshots imutáveis, privacidade por projeção/mídia, fork/remapeamento, exclusão sem cascata cruzada, Decimal, data/fuso histórico, restart local e conflito.
 - Colunas/limites e política de FK em detalhes serão refinados junto do API_SPEC e do primeiro caso de uso. Não criar modelos futuros (pull requests, feed, agentes) prematuramente.
+
+### T02 · revogação por login
+
+Migração c6ee4232f813. A chave primária de revoked_sessions combina session_id UUID v4 aleatório e client do azp validado. Um único emissor configurado. A sessão pode terminar antes de existir um perfil. Guardar apenas o bloqueio, sem JWT, e-mail ou credenciais. Manter os registros nesta prova. Dimensionar retenção antes de produção considerando o último acesso possível de toda a família de renovação.

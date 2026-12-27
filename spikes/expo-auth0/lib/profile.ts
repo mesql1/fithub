@@ -43,3 +43,54 @@ export async function profileStatus(token: string, transport = fetch, editId?: s
     clearTimeout(timeout);
   }
 }
+
+type LogoutClient = {
+  credentialsManager: {
+    getCredentials(): Promise<{ accessToken: string; refreshToken?: string }>;
+    clearCredentials(): Promise<void>;
+  };
+  auth: { revoke(options: { refreshToken: string }): Promise<void> };
+  webAuth: { clearSession(): Promise<unknown> };
+};
+
+export async function logout(client: LogoutClient, reset: () => void, transport = fetch) {
+  reset();
+  const manager = client.credentialsManager;
+  let token: string | undefined;
+  let refreshToken: string | undefined;
+  try {
+    ({ accessToken: token, refreshToken } = await manager.getCredentials());
+  } catch {
+    // Even an expired or unavailable session must be cleared.
+  }
+  const cleared = await manager.clearCredentials().then(() => true, () => false);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7000);
+  let revoked = false;
+  try {
+    if (token) {
+      const api = createClient<paths>({
+        baseUrl: apiOrigin(process.env.EXPO_PUBLIC_API_ORIGIN),
+        fetch: transport,
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await api.POST("/api/v1/session/logout", {
+        signal: controller.signal, redirect: "error",
+      });
+      revoked = result.response.status === 204;
+    }
+  } catch {
+    // Browser logout still runs when the API is offline.
+  } finally {
+    clearTimeout(timeout);
+  }
+  if (refreshToken) {
+    try {
+      await client.auth.revoke({ refreshToken });
+    } catch {
+      revoked = false;
+    }
+  }
+  const closed = await client.webAuth.clearSession().then(() => true, () => false);
+  return { cleared, revoked, closed };
+}

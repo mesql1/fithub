@@ -4,6 +4,7 @@ import time
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Annotated
+from uuid import UUID
 
 import jwt
 from fastapi import Depends, HTTPException
@@ -11,12 +12,15 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
 
 ISSUED_AT_SKEW_SECONDS = 5
+MAX_ACCESS_SECONDS = 600
 
 
 @dataclass(frozen=True)
 class Identity:
     issuer: str
     subject: str
+    client: str
+    session_id: UUID
 
 
 @lru_cache(maxsize=1)
@@ -28,7 +32,7 @@ def unauthorized() -> HTTPException:
     return HTTPException(401, "UNAUTHORIZED", headers={"WWW-Authenticate": "Bearer"})
 
 
-def verify_token(token: str) -> Identity:
+def verify_token(token: str, *, require_verified: bool = True) -> Identity:
     issuer = os.getenv("AUTH0_ISSUER", "")
     audience = os.getenv("AUTH0_AUDIENCE", "")
     clients = {
@@ -63,7 +67,11 @@ def verify_token(token: str) -> Identity:
         )
         # PyJWT applies leeway to every time claim. Keep exp and nbf strict.
         now = time.time()
-        if int(claims["exp"]) <= now or ("nbf" in claims and int(claims["nbf"]) > now):
+        if (
+            int(claims["exp"]) <= now
+            or not 0 < int(claims["exp"]) - int(claims["iat"]) <= MAX_ACCESS_SECONDS
+            or ("nbf" in claims and int(claims["nbf"]) > now)
+        ):
             raise unauthorized()
     except jwt.PyJWKClientConnectionError:
         raise HTTPException(503, "AUTH_UNAVAILABLE") from None
@@ -79,16 +87,31 @@ def verify_token(token: str) -> Identity:
         or len(claims["sub"]) > 255
     ):
         raise unauthorized()
-    if claims.get("https://api.fithub.test/email_verified") is not True:
+    sid = claims.get("https://api.fithub.test/session_id")
+    if not isinstance(sid, str) or not re.fullmatch(
+        r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", sid
+    ):
+        raise unauthorized()
+    if (
+        require_verified
+        and claims.get("https://api.fithub.test/email_verified") is not True
+    ):
         raise HTTPException(403, "EMAIL_VERIFICATION_REQUIRED")
-    return Identity(issuer, claims["sub"])
+    return Identity(issuer, claims["sub"], claims["azp"], UUID(sid))
 
 
-def current_identity(
-    credentials: Annotated[
-        HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
-    ],
-) -> Identity:
+Bearer = Annotated[
+    HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
+]
+
+
+def current_identity(credentials: Bearer) -> Identity:
     if not credentials:
         raise unauthorized()
     return verify_token(credentials.credentials)
+
+
+def logout_identity(credentials: Bearer) -> Identity:
+    if not credentials:
+        raise unauthorized()
+    return verify_token(credentials.credentials, require_verified=False)

@@ -1,5 +1,6 @@
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
+from uuid import uuid4
 
 import jwt
 import pytest
@@ -137,7 +138,9 @@ def test_real_probe_sequence_with_simulated_provider(
         start = lifecycle.get("/login")
         params = parse_qs(urlsplit(start.headers["location"]).query)
         assert params["scope"] == ["openid offline_access"]
-        principal = Identity("https://tenant.example.com/", "test-user")
+        principal = Identity(
+            "https://tenant.example.com/", "test-user", "native", uuid4()
+        )
         renewed = jwt.encode({"exp": 1200}, "", algorithm="none")
         reply = Response()
         reply.status_code = 200

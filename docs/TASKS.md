@@ -291,3 +291,9 @@
 
 - [Relatório](AUDIT_T02.md) sobre f60fda9. Aceite parcial. Corrigida a descrição do armazenamento da sessão web em AUTH0 e DECISIONS. Revisão de código, 57 testes locais aprovados, Ruff, mypy, TypeScript, geração de tipos e ciclo completo de migração em banco isolado.
 - Próxima ação é corrigir a divergência de null nos cinco campos de Edit e proteger o contrato com testes. Conferir o link de recuperação após cinco dias completos. T03 depende de aceite da T02. Prova iOS separada. Planejar falha de logout mobile, restauração, renovação automática e bloqueio individual conforme o relatório.
+
+### 27/12/2026 · correções da auditoria T02
+
+- RF-004 corrigido em schemas.py, openapi.json e api.generated.ts. RF-002 recebeu a migração c6ee4232f813, validação de sessão, saída individual, Action e ajustes nos dois clientes. [ADR-007](DECISIONS.md), [auditoria atualizada](AUDIT_T02.md) e [procedimento](../README.md). Configuração autorizada aplicada somente no Auth0 Dev.
+- 71 testes locais aprovados. PostgreSQL e backend 47, Action 3, Next.js 4 e Expo 17. Ruff, formatação, mypy, TypeScript dos dois clientes, build web e Alembic check passaram. Upgrade, downgrade base e novo upgrade validados em banco temporário removido. Serviços locais reiniciados. Saúde ok, Edit com cinco strings, logout anônimo 401, página inicial 200 e perfil anônimo 307.
+- Próxima ação é repetir login, renovação e saída real em duas sessões web independentes e uma Android. Confirmar isolamento e expiração. A prova web perde sessões ao reiniciar. Renovação real com a nova Action, retorno após falha, cliente nativo e iOS ainda precisam de evidência. Em 28/12 conferir RF-003 após 432000 segundos completos desde a emissão. Preservar o link. T02 continua em aceite parcial.

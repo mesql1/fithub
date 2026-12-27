@@ -10,6 +10,12 @@ Todas as operações usam Bearer de usuário, sem ID de titular na entrada. Resp
 
 PATCH aceita os campos abaixo, sem null. Para limpar a bio envie string vazia. Handle normalizado para minúsculas, 3–30 caracteres ASCII de a–z, números ou sublinhado. Nome de 1–80 caracteres, bio até 500, timezone IANA e preferred_unit kg ou lb. A resposta inclui id interno e profile_public falso. Alteração da visibilidade e avatar ficam para as etapas de publicação e mídia.
 
+Omissão em PATCH preserva o valor de cada campo. O objeto vazio é válido. Enviar null em qualquer campo resulta em 422 INVALID_FIELD.
+
+### Saída individual · T02
+
+POST /api/v1/session/logout sem corpo exige Bearer válido, inclusive para quem ainda precisa confirmar o e-mail. Exige azp autorizado e UUID v4 assinado em `https://api.fithub.test/session_id`. A API recusa tokens com exp − iat superior a 600 segundos. A primeira saída e a repetição com token ainda válido retornam 204. A próxima chamada ao perfil com a mesma sessão recebe 401, inclusive após renovação. Uma operação já autorizada pode terminar. A rota trata autenticação, separada das sessões de treino.
+
 ## Convenções
 JSON snake_case, UUIDs, instantes UTC ISO 8601, data local YYYY-MM-DD e fuso IANA. Carga em kg como string decimal com até três casas, null para ausência. GET retorna 200, POST de criação 201, mutação com representação 200, remoção 204. Listas retornam {items,next_cursor}, cursor opaco ou null, limit padrão 20, máximo 100, ordenação estável por data decrescente e ID. Cursor vinculado aos filtros. GET privado sem cache compartilhado.
 T = titular autenticado, A = autenticado, P = público conforme divulgação, M = moderador autorizado. IDs de usuário derivados da identidade validada. Login, cadastro, verificação, recuperação e logout passam pelo adaptador Auth0 validado em T02. Web via BFF e mobile via token. Autorização no servidor a cada chamada.

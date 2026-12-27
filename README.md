@@ -145,3 +145,27 @@ adb.exe -s emulator-5554 shell am start -W -n test.fithub.identity/.MainActivity
 ### Verificação de e-mail da T02
 
 Para acesso ao perfil, siga [a configuração da Action no Auth0 Dev](docs/AUTH0.md#ambiente-de-desenvolvimento) e entre novamente. Para testar a Action localmente, execute `node --test infra/auth0/verified-email.test.mjs` na raiz com Node 24. O endpoint público de saúde continua independente de credenciais.
+
+### Correções de sessão da T02
+
+Com DATABASE_URL apontando para a base local de desenvolvimento, execute em backend `uv run --locked alembic upgrade head`. Use a [configuração de desenvolvimento](docs/AUTH0.md#configuração-vigente-em-27122026). Reinicie a API e os clientes e entre de novo. A prova Next.js usa um único processo. Reiniciá-lo encerra suas sessões locais.
+
+Para repetir as verificações no Windows com dependências instaladas e TEST_DATABASE_URL apontando para fithub_test já migrado, execute a partir da raiz.
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\ruff.exe check
+.\.venv\Scripts\ruff.exe format --check
+.\.venv\Scripts\python.exe -m mypy .
+Set-Location ..
+node --test infra/auth0/verified-email.test.mjs
+Set-Location spikes/next-auth0
+.\node_modules\.bin\next.cmd build
+.\node_modules\.bin\tsc.cmd --noEmit
+node --test tests/anonymous.test.mjs
+Set-Location ../expo-auth0
+.\node_modules\.bin\tsc.cmd --noEmit
+node --test lib/profile.test.mjs
+Set-Location ../..
+```

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apiOrigin, profileStatus } from "./profile.ts";
+import { apiOrigin, logout, profileStatus } from "./profile.ts";
 
 delete process.env.EXPO_PUBLIC_API_ORIGIN;
 
@@ -57,3 +57,44 @@ test("read returns only fields needed for comparison", async () => {
     Response.json({ ...profile, timezone: "UTC" }));
   assert.deepEqual(result, profile);
 });
+
+for (const failure of ["none", "offline", "cancel", "expired", "storage", "provider"]) {
+  test("logout clears the previous profile first: " + failure, async () => {
+    const events = [];
+    const result = await logout({
+      credentialsManager: {
+        async getCredentials() {
+          events.push("read");
+          if (failure === "expired") throw Error();
+          return { accessToken: "first", refreshToken: "rotated" };
+        },
+        async clearCredentials() {
+          events.push("clear");
+          if (failure === "storage") throw Error();
+        },
+      },
+      auth: { async revoke({ refreshToken }) {
+        events.push("provider");
+        assert.equal(refreshToken, "rotated");
+        if (failure === "provider") throw Error();
+      } },
+      webAuth: { async clearSession() {
+        events.push("browser");
+        if (failure === "cancel") throw Error();
+      } },
+    }, () => events.push("reset"), async request => {
+      events.push("revoke");
+      assert.equal(request.method, "POST");
+      assert.equal(request.url, "http://127.0.0.1:8000/api/v1/session/logout");
+      assert.equal(request.headers.get("authorization"), "Bearer first");
+      if (failure === "offline") throw Error();
+      return new Response(null, { status: 204 });
+    });
+    assert.deepEqual(events, ["reset", "read", "clear", ...(failure === "expired" ? [] : ["revoke", "provider"]), "browser"]);
+    assert.deepEqual(result, {
+      cleared: failure !== "storage",
+      revoked: !["expired", "offline", "provider"].includes(failure),
+      closed: failure !== "cancel",
+    });
+  });
+}

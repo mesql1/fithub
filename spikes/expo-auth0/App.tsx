@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, Text, View } from "react-native";
 import Auth0 from "react-native-auth0";
-import { profileStatus, type Profile } from "./lib/profile";
+import { logout, profileStatus, type Profile } from "./lib/profile";
 
 const domain = process.env.EXPO_PUBLIC_AUTH0_DOMAIN;
 const clientId = process.env.EXPO_PUBLIC_AUTH0_CLIENT_ID;
@@ -19,24 +19,36 @@ const messages = {
 
 export default function App() {
   const [busy, setBusy] = useState(false);
-  const [token, setToken] = useState("");
+  const [signedIn, setSignedIn] = useState(false);
   const [profile, setProfile] = useState<Profile>();
-  const signedIn = !!token;
   const [message, setMessage] = useState(auth
     ? "Entre com a conta de teste para consultar seu perfil."
     : "Configure o cliente mobile em .env.local e recompile o aplicativo.");
 
-  async function consult(access: string, editId?: string) {
+  function reset() {
+    setSignedIn(false);
+    setProfile(undefined);
+  }
+
+  async function consult(editId?: string) {
+    if (!auth) return;
     setBusy(true);
-    const result = await profileStatus(access, fetch, editId);
-    if (typeof result === "string") {
-      setProfile(undefined);
-      setMessage(messages[result]);
-    } else {
-      setProfile(result);
-      setMessage(editId ? "Bio atualizada." : "Perfil encontrado.");
+    try {
+      const { accessToken } = await auth.credentialsManager.getCredentials(undefined, 15);
+      const result = await profileStatus(accessToken, fetch, editId);
+      if (typeof result === "string") {
+        setProfile(undefined);
+        setMessage(messages[result]);
+      } else {
+        setProfile(result);
+        setMessage(editId ? "Bio atualizada." : "Perfil encontrado.");
+      }
+    } catch {
+      reset();
+      setMessage("Não foi possível renovar a sessão. Entre novamente.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function changeSession() {
@@ -44,18 +56,23 @@ export default function App() {
     setBusy(true);
     try {
       if (signedIn) {
-        await auth.webAuth.clearSession();
-        setToken("");
-        setProfile(undefined);
-        setMessage("Sessão encerrada.");
+        const { cleared, revoked, closed } = await logout(auth, reset);
+        setMessage(!cleared
+          ? "Perfil ocultado. Não foi possível apagar as credenciais do dispositivo."
+          : revoked && closed ? "Sessão encerrada."
+          : "Sessão local encerrada. Saída remota não confirmada.");
       } else {
-        const credentials = await auth.webAuth.authorize({ audience, scope: "openid" });
-        setToken(credentials.accessToken);
-        await consult(credentials.accessToken);
+        const credentials = await auth.webAuth.authorize({
+          audience, scope: "openid offline_access", additionalParameters: { prompt: "login" },
+        });
+        await auth.credentialsManager.saveCredentials(credentials);
+        setSignedIn(true);
+        await consult();
       }
     } catch {
+      reset();
       setMessage(signedIn
-        ? "Não foi possível confirmar o logout. Tente novamente."
+        ? "Saída incompleta. Entre novamente."
         : "Login cancelado ou indisponível. Tente novamente.");
     } finally {
       setBusy(false);
@@ -75,9 +92,9 @@ export default function App() {
       </Text>}
       {profile && !profile.bio && !process.env.EXPO_PUBLIC_API_ORIGIN &&
         <Button color="#25604E" disabled={busy} title="Preencher bio de teste"
-          onPress={() => consult(token, profile.id)} />}
+          onPress={() => consult(profile.id)} />}
       {signedIn && <Button color="#25604E" disabled={busy} title="Consultar novamente"
-        onPress={() => consult(token)} />}
+        onPress={() => consult()} />}
       <Button color="#25604E" disabled={!auth || busy} onPress={changeSession}
         title={signedIn ? "Encerrar sessão" : "Entrar com Auth0"} />
     </View>

@@ -14,6 +14,12 @@ O arquivo local backend/.env contém o emissor e os identificadores dos dois cli
 4. Vincular a [Action de verificação](../infra/auth0/verified-email.js) ao gatilho Post Login e aplicar. Para outro ambiente, ajustar o filtro de audiência da Action e manter o nome da claim alinhado com o FastAPI. Emitir novo token após a mudança.
 5. Usar Universal Login com duas contas de teste. Conferir cadastro, verificação de e-mail conforme política do tenant, login e retorno ao destino interno. Solicitar audience da API. Usar access token em Authorization Bearer. Não registrar tokens, senhas, cookies ou links de recuperação no repositório.
 
+### Configuração vigente em 27/12/2026
+
+Na FitHub API Dev, configurar os dois prazos de acesso em 600 segundos e Allow Offline Access ativo. Nos clientes Web e Mobile usar openid offline_access, rotação com sobreposição zero, validade ociosa de 604800 segundos e máxima de 2592000 segundos. A Action versionada em infra/auth0 usa [metadados do refresh token](https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-metadata) para manter um UUID por login. Não copiar credenciais para os metadados. Renovação sem o identificador exige login novo. Preservar o escopo de revogação individual do tenant e confirmar o efeito em três sessões.
+
+Esses ajustes foram salvos no painel de desenvolvimento. As medições anteriores registram a configuração da época. Refazer login após a atualização. Confirmar que o perfil responde antes e depois de dez minutos, sair em uma das duas sessões web independentes e verificar a outra e a do Android. Conferir a primeira resposta após a saída e testar perda de rede. Não registrar os valores dos tokens ou cookies.
+
 ## Roteiro de aceite real
 
 - Com cada cliente, cadastrar o perfil via POST /api/v1/me com Idempotency-Key UUID e consultar via GET. Repetir o cadastro. Conferir o mesmo UUID interno para a mesma identidade nos dois dispositivos. A segunda conta deve receber outro UUID. Repetir as tentativas de troca de titular de tests/test_identity.py.

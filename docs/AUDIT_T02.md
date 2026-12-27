@@ -28,3 +28,12 @@ O roteiro prevê evidência iOS separada. A prova nativa depende de ambiente com
 - Expo 11 testes, Next.js 2 testes na compilação local existente e Action 2 testes aprovados. TypeScript passou nos dois clientes. Node emitiu avisos de detecção de módulo nos testes dos clientes.
 - Regeneração dos tipos em arquivo temporário coincidiu com o arquivo versionado após normalização das quebras de linha. Conferência de Edit.model_validate com null por campo contra o esquema versionado.
 - A revisão utilizou as [provas reais anteriores](AUTH0.md) e o [histórico de execução](TASKS.md). As novas execuções desta auditoria foram locais. A revisão de segurança cobre código e evidências de desenvolvimento. Configuração de produção, TLS, limites de requisição e distribuição ficam para a revisão de operação.
+
+## Revisão de 27/12/2026
+
+1. RF-002 recebeu bloqueio por login, limite de dez minutos, renovação e rotação em Dev. O teste PostgreSQL com JWTs de teste cobre repetição, tokens da mesma sessão e preservação dos dois outros logins. Pendente repetir com o provedor real, incluindo corrida e revogação.
+2. RF-004 corrigido. Os cinco campos opcionais de Edit rejeitam null no contrato e na validação. Tipos regenerados. Bio vazia limpa o campo.
+3. A prova web usa o armazenamento no servidor. Validados expiração, exclusão, concorrência local e proteção de origem. Conferir cookie e renovação no fluxo autenticado real.
+4. A prova mobile limpa a interface antes da comunicação externa. Testes simulam cancelamento, indisponibilidade, expiração e falha no armazenamento. Repetir em dispositivo. Fila offline futura permanece fora da prova.
+
+O aceite continua parcial até a prova de expiração de RF-003 e a revalidação da autenticação. Ver [continuidade](TASKS.md).

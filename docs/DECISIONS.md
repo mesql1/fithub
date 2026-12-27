@@ -90,3 +90,9 @@ Decisão adotada em T02 para RF-001 e RN-45. A Action comunica somente o boolean
 ### ADR-007 · esclarecimento da auditoria de 26/12/2026
 
 A prova web usa o armazenamento padrão do SDK 4.35.0. O Next.js lê a sessão no servidor e o navegador mantém o cookie criptografado. A proposta de armazenar a sessão no servidor com identificador opaco continua pendente para o cliente final. A [auditoria da T02](AUDIT_T02.md) registra essa correção de evidência e os testes necessários.
+
+### ADR-007 · correções da prova em 27/12/2026
+
+Aprovada a configuração em desenvolvimento de 10 minutos, rotação, 7 e 30 dias. Além da confirmação de e-mail, a Action assina o UUID de cada login, preservado em renovações. Cada operação de perfil consulta o bloqueio no PostgreSQL. Isso cobre também uma renovação concorrente com o mesmo UUID. Exigir validação real da estabilidade e do isolamento antes de produção.
+
+O Next.js usa sessionStore no processo, cookie opaco do SDK e serialização local da renovação e saída. A prova aceita perder sessões ao reiniciar. Produção com múltiplas instâncias requer armazenamento compartilhado e coordenação entre processos. O Expo usa o gerenciador nativo do SDK e remove o perfil da tela antes da saída remota. Uma falha de limpeza do dispositivo tem mensagem específica. Nova entrada solicita autenticação. Sem restauração automática após reinício nesta prova.

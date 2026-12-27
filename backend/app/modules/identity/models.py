@@ -34,3 +34,9 @@ class AuthIdentity(Base):
     subject: Mapped[str] = mapped_column(String(255))
     registration_key: Mapped[UUID]
     registration_hash: Mapped[str] = mapped_column(String(64))
+
+
+class RevokedSession(Base):
+    __tablename__ = "revoked_sessions"
+    session_id: Mapped[UUID] = mapped_column(primary_key=True)
+    client: Mapped[str] = mapped_column(primary_key=True)

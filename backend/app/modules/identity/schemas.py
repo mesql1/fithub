@@ -3,6 +3,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic.json_schema import SkipJsonSchema
 
 Handle = Annotated[str, Field(pattern=r"^[a-z0-9_]{3,30}$")]
 Name = Annotated[str, Field(min_length=1, max_length=80)]
@@ -29,12 +30,20 @@ class Register(ProfileInput):
     display_name: Name
 
 
+def omitted() -> None:
+    return None
+
+
 class Edit(ProfileInput):
-    handle: Handle | None = None
-    display_name: Name | None = None
-    bio: str | None = Field(None, max_length=500)
-    timezone: str | None = Field(None, max_length=100)
-    preferred_unit: Literal["kg", "lb"] | None = None
+    handle: Handle | SkipJsonSchema[None] = Field(default_factory=omitted)
+    display_name: Name | SkipJsonSchema[None] = Field(default_factory=omitted)
+    bio: str | SkipJsonSchema[None] = Field(default_factory=omitted, max_length=500)
+    timezone: str | SkipJsonSchema[None] = Field(
+        default_factory=omitted, max_length=100
+    )
+    preferred_unit: Literal["kg", "lb"] | SkipJsonSchema[None] = Field(
+        default_factory=omitted
+    )
 
     @field_validator("*", mode="before")
     @classmethod
