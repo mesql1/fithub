@@ -168,3 +168,9 @@ Com f1c232e e a política de 600 segundos, a consulta do perfil em 127.0.0.1:300
 Com a versão f1c232e, duas sessões web em navegadores independentes e uma no emulador Android FitHub35 consultaram o mesmo perfil privado. Às 03h49 UTC, a saída pelo navegador integrado voltou à página inicial. A próxima tentativa de abrir o perfil levou ao login do Auth0. A contagem de revoked_sessions em fithub_test passou de zero a um.
 
 O Brave e o Android consultaram o mesmo perfil logo após a saída e novamente depois das 04h00 UTC, sem solicitar login. O intervalo excedeu os 600 segundos de validade máxima. A prova confirma que os demais acessos sobreviveram à saída e puderam renovar. A recusa direta de JWTs da sessão revogada é coberta por test_individual_logout com tokens de teste. Não houve captura ou reapresentação de credenciais reais nem corrida induzida contra o provedor.
+
+### RF-002 · saída Android com API indisponível em 27/12/2026
+
+Na prova f1c232e, o emulador FitHub35 consultou o perfil com sucesso. Removemos apenas o encaminhamento ADB da porta 8000 e confirmamos a recusa de conexão. Metro e internet permaneceram disponíveis. Ao encerrar a sessão, o perfil desapareceu durante a espera. O aplicativo exibiu “Sessão local encerrada. Saída remota não confirmada.” e habilitou a entrada. O Brave continuou consultando o mesmo perfil.
+
+Restauramos o encaminhamento e o emulador recebeu HTTP 200 de /health. O aplicativo permaneceu desconectado. A contagem em revoked_sessions ficou em um antes e depois da prova. A API não recebeu a saída e não bloqueou essa sessão. Um token de acesso já emitido pode continuar válido até expirar. Não medimos a revogação no Auth0 nem simulamos interrupção total da internet.

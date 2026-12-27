@@ -307,3 +307,8 @@
 
 - RF-002 em f1c232e. [Prova em AUTH0](AUTH0.md#rf-002--isolamento-real-em-três-sessões-em-27122026). Após a saída de uma sessão web, a rota privada voltou a exigir login, o PostgreSQL registrou um bloqueio e o Brave e o Android renovaram o acesso ao mesmo perfil após mais de 600 segundos. As duas sessões foram mantidas. Apenas documentação alterada. Conferência do diff e do vínculo entre documentos.
 - Próxima prova recomendada é a saída mobile com falha remota e troca de conta. Antes de produção, validar a corrida de renovação e saída com o provedor. RF-003 aguarda cinco dias completos desde a emissão do link reservado. A prova iOS continua separada.
+
+### 27/12/2026 · saída local no Android com falha de conexão
+
+- RF-002 aprovado para [indisponibilidade da API](AUTH0.md#rf-002--saída-android-com-api-indisponível-em-27122026). Perfil ocultado imediatamente, aviso de saída remota não confirmada e sessão do Brave preservada. Porta restaurada, saúde 200 pelo emulador e aplicativo desconectado. Nenhum bloqueio novo no PostgreSQL. A revogação remota não foi comprovada.
+- Apenas documentação alterada. Em spikes/expo-auth0, node --test lib/profile.test.mjs passou nos 17 testes. Verificados diff e link. Próxima prova é entrar no Android com outra conta de teste e verificar isolamento. RF-003 aguarda cinco dias completos. Corrida entre saída e renovação e prova iOS seguem pendentes.
