@@ -1,0 +1,15 @@
+{
+  "name": "fithub",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "generate:api": "pnpm --filter @fithub/api-client generate",
+    "typecheck": "pnpm -r typecheck",
+    "test": "node --test packages/*/tests/*.test.mjs apps/*/tests/*.test.mjs",
+    "web": "pnpm --filter @fithub/web dev",
+    "mobile": "pnpm --filter @fithub/mobile start"
+  }
+}

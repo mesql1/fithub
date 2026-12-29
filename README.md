@@ -169,3 +169,24 @@ Set-Location ../expo-auth0
 node --test lib/profile.test.mjs
 Set-Location ../..
 ```
+
+## Clientes da T03
+
+Use Node 24.24.0 e pnpm 11.25.0 na raiz. As provas em `spikes/` têm instalações independentes. Para validar o workspace sem login, execute na ordem abaixo. O teste HTTP inicia o Next compilado na porta 3011.
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm peers check
+pnpm generate:api
+git diff --exit-code -- packages/api-client/src/api.generated.ts
+pnpm typecheck
+pnpm --filter @fithub/web build
+pnpm test
+pnpm --filter @fithub/mobile bundle
+```
+
+Para usar o perfil, inicie a API configurada com PostgreSQL e Auth0. Crie `apps/web/.env.local` e `apps/mobile/.env.local` a partir dos respectivos `.env.example` caso ainda não existam. Use os clientes distintos descritos em [Auth0](docs/AUTH0.md). O Next precisa do segredo do cliente web e de um AUTH0_SECRET aleatório próprio. Toda variável EXPO_PUBLIC é pública.
+
+- Web em desenvolvimento com `pnpm web` ou, após o build, `pnpm --filter @fithub/web start`. Abra http://127.0.0.1:3000/ e selecione **Acessar meu perfil**. Reiniciar o servidor encerra as sessões locais.
+- Android com SDK e emulador ativos, execute `adb reverse tcp:8000 tcp:8000` e `adb reverse tcp:8081 tcp:8081`. Com o domínio já configurado, rode `pnpm --filter @fithub/mobile android`. Para iniciar apenas o Metro nas próximas vezes use `pnpm mobile`. O SDK Auth0 precisa da compilação nativa. Mudanças de domínio exigem regenerar a configuração nativa e recompilar.
+- Após entrar, confira o retorno ao perfil privado, salve uma alteração de teste, reabra o cliente e confira a restauração. Saia, reabra e confirme que os dados anteriores ficaram inacessíveis.

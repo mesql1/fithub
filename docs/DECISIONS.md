@@ -5,7 +5,7 @@ Status: baseline proposta. A aprovação do planejamento permite preparar o proj
 | ID | Decisão | Alternativas e motivos | Status / validação |
 |---|---|---|---|
 | ADR-001 | Python/FastAPI, PostgreSQL, Next.js e Expo, monólito modular | Microserviços e BaaS de domínio aumentariam complexidade ou divergiriam da escolha Python | Definida pelo usuário; fixar versões compatíveis |
-| ADR-002 | Monorepo pnpm + backend Python com lockfiles; contratos OpenAPI gerados | Repositórios separados e tipos copiados aumentam drift; monorepo não força código compartilhado de UI | Proposta |
+| ADR-002 | Monorepo pnpm + backend Python com lockfiles; contratos OpenAPI gerados | Repositórios separados e tipos copiados aumentam drift; monorepo não força código compartilhado de UI | Aceita em 29/12/2026 |
 | ADR-003 | JSONB para draft/snapshot, relações e execução normalizadas | Totalmente normalizado exige replicação de várias tabelas a cada versão; totalmente JSON dificulta sessão/queries/constraints. Validar schema e referências transacionais | Proposta; rever antes das migrations |
 | ADR-004 | Versionar snapshot imutável, divulgação separada, draft execution snapshot privado | Git interno/delta/event sourcing desnecessários no MVP; snapshots ampliam storage, requerem schema_version | Proposta |
 | ADR-005 | Uma sessão ativa, mínimo uma série concluída para finalização, terminal imutável no MVP | Sessões paralelas e edição retroativa complicam sincronização e métricas | Proposta em BUSINESS_RULES |
@@ -100,3 +100,9 @@ O Next.js usa sessionStore no processo, cookie opaco do SDK e serialização loc
 ### ADR-007 · aceite da prova em 29/12/2026
 
 O aceite da T02 confirma o uso do Auth0 com autorização no FastAPI para a continuidade do desenvolvimento. A [revisão da auditoria](AUDIT_T02.md) delimita as provas pendentes antes da produção e da liberação do iOS.
+
+### ADR-002 · Aplicação na T03 em 29/12/2026
+
+O workspace pnpm reúne apps/web e apps/mobile. Os pacotes api-client e design-tokens compartilham contrato, nome e estilos básicos. Os tipos são gerados de backend/openapi.json. A CI verifica divergências. As provas da T02 conservam seus próprios lockfiles para reprodução. O layout hoisted facilita a resolução de módulos nativos e a versão de react-dom acompanha o React do Expo.
+
+Com apenas o perfil como destino privado, usamos CSS e StyleSheet e adiamos uma biblioteca de navegação mobile até existir outro destino. No Next, o armazenamento de sessão em memória limita o desenvolvimento a um processo. Antes de escalar, validar armazenamento compartilhado e exclusão mútua entre processos para renovação e saída. No Expo, o SDK gerencia as credenciais nativas.

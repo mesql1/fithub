@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+nodeLinker: hoisted
+allowBuilds:
+  browser-tabs-lock: false
+  sharp: false
+  unrs-resolver: false
+# Keep auto-installed peers aligned with the Expo 58 renderer.
+overrides:
+  react-dom: 19.3.0

@@ -190,3 +190,15 @@ A conferência agregada no PostgreSQL de teste confirmou dois identificadores e 
 ### Expiração do link de recuperação
 
 Em 29/12/2026, o titular apresentou a captura do teste com o link reservado, cuja entrega foi registrada em 23/12 às 23h48, horário de Brasília. O Auth0 exibiu “Link Expired” e orientou solicitar outro e-mail pela tela de login. A tela não ofereceu a troca de senha. O resultado confirma a recusa por expiração, separada da recusa por reutilização já verificada. A validade configurada era de 432000 segundos. A captura não mede o instante exato da expiração. Registramos apenas o resultado, sem anexar a imagem ou o link.
+
+## Clientes da T03 em desenvolvimento
+
+A web local reutiliza o cliente Web e a origem http://127.0.0.1:3000 da prova, com callback em /auth/callback e destino privado /perfil. Execute um servidor por vez nessa porta.
+
+O Expo usa o cliente Mobile com o identificador provisório `test.fithub.mobile`, distinto da prova `test.fithub.identity`. Para Android, acrescentar em **Allowed Callback URLs** e **Allowed Logout URLs** o valor abaixo, substituindo o domínio e preservando as entradas anteriores.
+
+```text
+test.fithub.mobile.auth0://<EXPO_PUBLIC_AUTH0_DOMAIN>/android/test.fithub.mobile/callback
+```
+
+Validar login e saída no emulador. O retorno iOS requer configuração e teste próprios. O bundle JavaScript não comprova integração nativa.

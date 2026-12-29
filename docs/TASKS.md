@@ -4,7 +4,7 @@
 
 - [x] T01 · Base local. Sem dependências. Criar backend FastAPI, GET /health, teste Pytest, configuração e README para Windows. Exportar OpenAPI e validar schema. CI inicial de lint e testes. Aceite em checkout limpo com HTTP 200 e {"status":"ok"}.
 - [x] T02 · Identidade, após T01. RF-001–005. Testar adapter gerenciado, recuperação, expiração, logout e revogação. Mapear identidade interna no Postgres via Alembic. Isolar simulação local. Evidência AT-01 no perfil. Validar integração Auth0 do ADR-007.
-- [ ] T03 · Clientes, após T02. Criar workspace, Next.js e Expo, cliente TS gerado, autenticação, perfil, tokens visuais. Testar rotas privadas e retorno após login. RNF-009/010/014.
+- [~] T03 · Clientes, após T02. Criar workspace, Next.js e Expo, cliente TS gerado, autenticação, perfil, tokens visuais. Testar rotas privadas e retorno após login. RNF-009/010/014.
 - [ ] T04 · Catálogo e editor, após T03. RF-007–014. Templates, exercícios, draft e arquivo. Persistir ordem e revisão. Verificar edição concorrente e restauração privada.
 - [ ] T05 · Mídia e snapshots, após T04. RF-015,040,041,044. Upload privado, vínculos, versões sequenciais e snapshot de execução. AT-01/12. Cobrir conteúdo inválido e leitura indevida.
 - [ ] T06 · Execução online, após T05. RF-016–022,028–030. Sessão única, controles de série, tempo, conclusão parcial, descarte e recibos. AT-02/03/10.
@@ -335,3 +335,9 @@
 - RF-003 aprovado. O titular apresentou a tela “Link Expired” para o link reservado. O uso único já havia sido verificado separadamente. [Evidência de recuperação](AUTH0.md#expiração-do-link-de-recuperação) e [parecer atualizado](AUDIT_T02.md).
 - RF-001 a RF-005 atendidos no escopo da prova de identidade em desenvolvimento. Apenas documentação alterada em AUTH0, AUDIT_T02, DECISIONS e TASKS. Revisados os registros de aceite, o diff e os vínculos entre documentos. Sem alteração da aplicação ou do Auth0.
 - Próxima tarefa é a T03, começando pelo workspace de clientes e pelos tipos compartilhados gerados do OpenAPI. Validar restauração nos clientes finais. Permanecem a prova iOS antes da liberação da plataforma e o teste de saída simultânea à renovação com o provedor antes de produção.
+
+### 29/12/2026 · T03 em andamento, primeira integração dos clientes
+
+- Workspace pnpm e ADR-002. apps/web e apps/mobile oferecem acesso ao perfil privado, cadastro, edição e saída. packages/api-client usa tipos gerados do OpenAPI, packages/design-tokens concentra nome, cores e espaçamento. Mantidas as provas independentes. Comandos no README, configuração em AUTH0 e verificações em .github/workflows/clients.yml.
+- Build Next e inspeção visual da página inicial local. Passaram a verificação do lockfile congelado, peers, geração, tipos dos quatro pacotes e 15 testes, incluindo redirecionamento anônimo, credenciais, isolamento, expiração, falhas de saída, contraste e contrato. Expo exportou JavaScript Android e iOS. Sem alteração na API ou no banco. A CI de clientes ainda não inclui linter dedicado.
+- Próximo passo é entrar no painel Auth0 Dev e acrescentar apenas o retorno Android autorizado do novo pacote aos campos de callback e logout do Mobile. Preservar os retornos da prova. Conferir build nativo x86_64 e validar emulador e web com login real, persistência, edição, renovação, saída e acessibilidade J01. A sessão web local depende de um único processo. iOS nativo segue pendente.
