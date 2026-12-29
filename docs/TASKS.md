@@ -3,7 +3,7 @@
 [ ] aberta, [~] em andamento, [x] aceita com evidência. Registrar bloqueios e trabalho parcial. Caminhos relativos à raiz. Não marcar como feito por existir especificação.
 
 - [x] T01 · Base local. Sem dependências. Criar backend FastAPI, GET /health, teste Pytest, configuração e README para Windows. Exportar OpenAPI e validar schema. CI inicial de lint e testes. Aceite em checkout limpo com HTTP 200 e {"status":"ok"}.
-- [~] T02 · Identidade, após T01. RF-001–005. Testar adapter gerenciado, recuperação, expiração, logout e revogação. Mapear identidade interna no Postgres via Alembic. Isolar simulação local. Evidência AT-01 no perfil. Validar integração Auth0 do ADR-007.
+- [x] T02 · Identidade, após T01. RF-001–005. Testar adapter gerenciado, recuperação, expiração, logout e revogação. Mapear identidade interna no Postgres via Alembic. Isolar simulação local. Evidência AT-01 no perfil. Validar integração Auth0 do ADR-007.
 - [ ] T03 · Clientes, após T02. Criar workspace, Next.js e Expo, cliente TS gerado, autenticação, perfil, tokens visuais. Testar rotas privadas e retorno após login. RNF-009/010/014.
 - [ ] T04 · Catálogo e editor, após T03. RF-007–014. Templates, exercícios, draft e arquivo. Persistir ordem e revisão. Verificar edição concorrente e restauração privada.
 - [ ] T05 · Mídia e snapshots, após T04. RF-015,040,041,044. Upload privado, vínculos, versões sequenciais e snapshot de execução. AT-01/12. Cobrir conteúdo inválido e leitura indevida.
@@ -329,3 +329,9 @@
 - RF-005 aprovado para [leitura após troca de conta no Android](AUTH0.md#rf-005--dois-perfis-cadastrados-no-android-em-28122026). Login por senha, saída e entrada pelo Google no mesmo emulador. Leituras repetidas e conferência agregada no PostgreSQL confirmaram a separação dos perfis. Sessão Google mantida.
 - Apenas documentação alterada. Passaram 17 testes de lib/profile.test.mjs no Expo e dois de tests/test_identity.py com PostgreSQL e rollback, selecionados por profile_isolation ou profile_lifecycle_across_clients.
 - RF-003 segue pendente. A entrega foi registrada em 23/12 às 23h48 no horário de Brasília. Testar o link reservado a partir de 28/12 às 23h49, sem registrar o link. Permanecem pendentes a prova iOS e a corrida entre saída e renovação com o provedor antes da produção.
+
+### 29/12/2026 · aceite da T02 e conclusão do R0
+
+- RF-003 aprovado. O titular apresentou a tela “Link Expired” para o link reservado. O uso único já havia sido verificado separadamente. [Evidência de recuperação](AUTH0.md#expiração-do-link-de-recuperação) e [parecer atualizado](AUDIT_T02.md).
+- RF-001 a RF-005 atendidos no escopo da prova de identidade em desenvolvimento. Apenas documentação alterada em AUTH0, AUDIT_T02, DECISIONS e TASKS. Revisados os registros de aceite, o diff e os vínculos entre documentos. Sem alteração da aplicação ou do Auth0.
+- Próxima tarefa é a T03, começando pelo workspace de clientes e pelos tipos compartilhados gerados do OpenAPI. Validar restauração nos clientes finais. Permanecem a prova iOS antes da liberação da plataforma e o teste de saída simultânea à renovação com o provedor antes de produção.

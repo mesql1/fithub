@@ -10,7 +10,7 @@ Status: baseline proposta. A aprovação do planejamento permite preparar o proj
 | ADR-004 | Versionar snapshot imutável, divulgação separada, draft execution snapshot privado | Git interno/delta/event sourcing desnecessários no MVP; snapshots ampliam storage, requerem schema_version | Proposta |
 | ADR-005 | Uma sessão ativa, mínimo uma série concluída para finalização, terminal imutável no MVP | Sessões paralelas e edição retroativa complicam sincronização e métricas | Proposta em BUSINESS_RULES |
 | ADR-006 | Offline limitado à sessão já iniciada, SQLite/IndexedDB e outbox transacional; revision + op_id | Cache volátil perde dados; last-write-wins perde alterações; CRDT/merge não justificado | Proposta; testes AT-04/08/09 essenciais |
-| ADR-007 | Auth0 com adaptador, autorização na API, Next.js como BFF e bearer no mobile | Autenticação própria aumenta o risco e o domínio permanece no FastAPI | Validação parcial em web e Android. Ver [matriz da T02](AUTH0.md) e revisão de 25/12/2026 |
+| ADR-007 | Auth0 com adaptador, autorização na API, Next.js como BFF e bearer no mobile | Autenticação própria aumenta o risco e o domínio permanece no FastAPI | Aceita para a prova web e Android em 29/12/2026. Ver [matriz da T02](AUTH0.md) |
 | ADR-008 | Storage S3-compatible privado com leitura mediada por autorização atual | URL público/assinado longo não permite revogação imediata; proxy custa banda | Proposta; escolher provedor e validar termos/licenças antes do público |
 | ADR-009 | Fork próprio privado com origem, cópia de dados permitidos e grants de mídia independentes | Fork apontando diretamente a draft/mídia privada original quebraria independência/revogação | Proposta; validar licença/atribuição e exclusão |
 | ADR-010 | Sem Redis, brokers, microsserviços ou Kubernetes iniciais; worker DB quando necessário | Infraestrutura desproporcional a MVP individual; reavaliar com métricas | Proposta |
@@ -96,3 +96,7 @@ A prova web usa o armazenamento padrão do SDK 4.35.0. O Next.js lê a sessão n
 Aprovada a configuração em desenvolvimento de 10 minutos, rotação, 7 e 30 dias. Além da confirmação de e-mail, a Action assina o UUID de cada login, preservado em renovações. Cada operação de perfil consulta o bloqueio no PostgreSQL. Isso cobre também uma renovação concorrente com o mesmo UUID. Exigir validação real da estabilidade e do isolamento antes de produção.
 
 O Next.js usa sessionStore no processo, cookie opaco do SDK e serialização local da renovação e saída. A prova aceita perder sessões ao reiniciar. Produção com múltiplas instâncias requer armazenamento compartilhado e coordenação entre processos. O Expo usa o gerenciador nativo do SDK e remove o perfil da tela antes da saída remota. Uma falha de limpeza do dispositivo tem mensagem específica. Nova entrada solicita autenticação. Sem restauração automática após reinício nesta prova.
+
+### ADR-007 · aceite da prova em 29/12/2026
+
+O aceite da T02 confirma o uso do Auth0 com autorização no FastAPI para a continuidade do desenvolvimento. A [revisão da auditoria](AUDIT_T02.md) delimita as provas pendentes antes da produção e da liberação do iOS.

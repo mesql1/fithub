@@ -85,15 +85,15 @@ O login real pelo SDK no emulador Android 15 voltou ao aplicativo. A mensagem de
 
 O logout retornou ao aplicativo com “Sessão encerrada”. Uma nova tentativa abriu o formulário do Auth0 sem autenticação automática. O cancelamento dessa segunda entrada devolveu a tela anônima com a opção de tentar novamente. O logout foi direto, sem oportunidade de cancelar a saída. O cancelamento do login e o cancelamento do logout são cenários distintos.
 
-## Matriz de aceite da T02 · 25/12/2026
+## Matriz de aceite da T02 · 29/12/2026
 
-**Em andamento.** Com uma identidade real do Auth0, o cadastro repetido na web e a consulta no Android retornaram o mesmo UUID. A edição da bio no Android apareceu na web após nova consulta. Uma segunda identidade real recebeu 404 antes do cadastro e um UUID próprio após a criação. A nova leitura no Android preservou o perfil original.
+**Aceita no escopo de desenvolvimento.** Com uma identidade real do Auth0, o cadastro repetido na web e a consulta no Android retornaram o mesmo UUID. A edição da bio no Android apareceu na web após nova consulta. Uma segunda identidade real recebeu 404 antes do cadastro e um UUID próprio após a criação. A nova leitura no Android preservou o perfil original.
 
 | Requisito | Evidência disponível | O que falta demonstrar |
 |---|---|---|
 | RF-001 · cadastro | Cadastro no provedor relatado pelo responsável. Com PostgreSQL e tokens locais, a API cria um perfil privado, aceita a repetição idempotente e recusa duplicação. | RN-45 implementada no FastAPI com Action ativa em Dev. Provas web com alias e Google e renovação via Python com a Action concluídas. Validar renovação automática nos clientes finais em T03. |
-| RF-002 · sessão | Next.js e Expo Android retornaram do login, consultaram a API e voltaram a exigir credenciais após logout. A prova Python validou renovação, recusa após revogação e 401 após expiração. O token permaneceu aceito após a saída web até perto da expiração (ver medição abaixo). | Na T03, testar restauração após reinício, falha de renovação e limpeza de estado na troca de conta. Na T07, incluir operações locais pendentes. |
-| RF-003 · recuperação | Entrega, troca de senha, login com a nova senha, recusa de reutilização e resposta genérica para endereço desconhecido registrados. | Verificar a recusa do link reservado após cinco dias completos sem uso. Não solicitar outro link no intervalo. |
+| RF-002 · sessão | Next.js e Expo Android retornaram do login, consultaram a API e voltaram a exigir credenciais após logout. A prova Python validou renovação, recusa após revogação e 401 após expiração. Após as correções, encerrar uma sessão web preservou as renovações do outro navegador e do Android. | Na T03, testar restauração após reinício, falha de renovação e limpeza de estado na troca de conta. Na T07, incluir operações locais pendentes. |
+| RF-003 · recuperação | Entrega, troca de senha, login com a nova senha, recusa de reutilização e resposta genérica para endereço desconhecido registrados. | [Expiração confirmada](#expiração-do-link-de-recuperação). Critério atendido. |
 | RF-004 · perfil | A API persistiu os cinco campos editáveis, preservou o perfil após repetição do cadastro e rejeitou alterações inválidas. | Bio validada com sessão real. Validar as telas na T03, avatar com mídia e projeção pública na T09. |
 | RF-005 · privacidade | Com sessão real da segunda conta, PATCH /api/v1/me com o id da primeira devolveu 422 INVALID_FIELD para id e Cache-Control no-store. Ambos os perfis permaneceram intactos. Testes locais cobrem contas desativadas. | Validar planos, rascunhos, mídia e sessões quando cada recurso existir. |
 
@@ -186,3 +186,7 @@ A prova cobre a troca de uma conta com perfil para outra sem perfil. Não criamo
 No mesmo emulador FitHub35, a conta de e-mail e senha exibiu a bio de teste preenchida. Uma nova consulta confirmou o perfil. Ao sair, os dados desapareceram durante a espera e o aplicativo confirmou o encerramento. Após a entrada pelo Google, o aplicativo exibiu outro identificador, outro nome de usuário e a bio vazia. A consulta seguinte manteve o segundo perfil sem exibir os dados do primeiro.
 
 A conferência agregada no PostgreSQL de teste confirmou dois identificadores e dois nomes de usuário distintos. A conta de senha manteve a bio original e a do Google permaneceu com a bio vazia. O teste cobre a leitura do perfil após a troca de conta. Não houve edição dos perfis pelo aplicativo.
+
+### Expiração do link de recuperação
+
+Em 29/12/2026, o titular apresentou a captura do teste com o link reservado, cuja entrega foi registrada em 23/12 às 23h48, horário de Brasília. O Auth0 exibiu “Link Expired” e orientou solicitar outro e-mail pela tela de login. A tela não ofereceu a troca de senha. O resultado confirma a recusa por expiração, separada da recusa por reutilização já verificada. A validade configurada era de 432000 segundos. A captura não mede o instante exato da expiração. Registramos apenas o resultado, sem anexar a imagem ou o link.

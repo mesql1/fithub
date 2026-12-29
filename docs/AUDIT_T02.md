@@ -1,6 +1,6 @@
 # Auditoria da T02 · 26/12/2026
 
-**Parecer: aceite parcial.** Revisão de f60fda9. O marco R0 segue aberto. A sequência registrada em TASKS e DECISIONS permite preparar a T03 e condiciona sua implementação ao aceite da T02. Priorizar a correção do contrato de perfil e a prova de expiração da recuperação.
+**Parecer original de 26/12 · aceite parcial.** Revisão de f60fda9. O marco R0 segue aberto. A sequência registrada em TASKS e DECISIONS permite preparar a T03 e condiciona sua implementação ao aceite da T02. Priorizar a correção do contrato de perfil e a prova de expiração da recuperação.
 
 ## Achados por prioridade
 
@@ -37,3 +37,9 @@ O roteiro prevê evidência iOS separada. A prova nativa depende de ambiente com
 4. A prova mobile limpa a interface antes da comunicação externa. Testes simulam cancelamento, indisponibilidade, expiração e falha no armazenamento. Repetir em dispositivo. Fila offline futura permanece fora da prova.
 
 O aceite continua parcial até a prova de expiração de RF-003 e a revalidação da autenticação. Ver [continuidade](TASKS.md).
+
+## Parecer de 29/12/2026 · T02 aceita no R0
+
+A [expiração do link reservado](AUTH0.md#expiração-do-link-de-recuperação) encerrou a pendência de RF-003. O contrato de edição foi corrigido e as provas de desenvolvimento demonstraram renovação web e Android, saída individual, limpeza local com API indisponível e troca entre perfis cadastrados. A T03 pode começar.
+
+O aceite cobre a prova de identidade. A restauração dos clientes finais será validada na T03. A concorrência entre renovação e saída com o provedor real requer teste antes da produção. A prova iOS continua necessária antes da liberação nessa plataforma.
