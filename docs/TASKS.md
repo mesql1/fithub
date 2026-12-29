@@ -349,3 +349,9 @@
 - Passaram os 16 testes do workspace, incluindo a aplicação repetida do ajuste, e a verificação de tipos mobile. API local com saúde ok e banco na revisão esperada.
 - APK instalado no emulador Android 15 ao lado da prova T02. Com as portas 8000 e 8081 encaminhadas, o Metro respondeu em 127.0.0.1. O endereço automático 10.0.2.2 falhou, então configuramos debug_http_host somente no novo app. O FitHub exibiu a tela inicial e abriu o formulário Auth0 do cliente Mobile.
 - Próximo passo é validar o retorno ao perfil após login pelo titular. Conferir restauração, edição, renovação e saída no Android e na web. A abertura do formulário ainda não comprova autenticação.
+
+### 29/12/2026 · T03 em andamento, retorno e restauração no Android
+
+- No emulador Android 15, o login real do titular pelo Auth0 Dev retornou ao FitHub Mobile da T03 e abriu Meu perfil com os dados privados da conta de teste. Encerrado o processo de test.fithub.mobile com `adb -e shell am force-stop test.fithub.mobile` e confirmada a ausência do processo com `adb -e shell pidof test.fithub.mobile`. Ao reabrir pelo ícone, o app consultou o mesmo perfil sem novo login. Conferidos nome, identificador, bio, fuso e unidade, sem editar dados.
+- A restauração ocorreu dentro dos dez minutos de validade possível do token. Ainda falta testar renovação após expiração. Os fluxos Backend e Clients do commit 1caecce passaram no GitHub. Nesta etapa mudou apenas o registro de continuidade.
+- Próximo passo é acessar /perfil na web com a mesma identidade e comparar com o Android. Depois validar edição, renovação, saída e reabertura sem dados privados nos dois clientes. Permanecem os testes de acessibilidade e iOS.
