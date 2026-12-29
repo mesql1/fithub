@@ -363,3 +363,12 @@
 - Em PostgreSQL separado na porta 55448, com Alembic em head, os 38 testes de tests/test_identity.py passaram, inclusive as três integrações inicialmente ignoradas sem TEST_DATABASE_URL. Instância de teste encerrada. Sem alteração de código.
 - Android 15 exibiu o perfil às 16h24. Após encerrar o processo às 16h35 e reabrir o app, a consulta autenticada trouxe os mesmos cinco campos sem interação no Auth0. Evidência funcional de renovação automática, pois o intervalo excedeu os 600 segundos aceitos pela API e o app consulta a API ao iniciar. Nenhum token foi inspecionado.
 - Próxima etapa é testar edição reversível no perfil de teste, conferindo a leitura pelo outro cliente. Faltam ainda renovação web após expiração, saída individual, reabertura após saída, acessibilidade completa e iOS nativo.
+
+### 29/12/2026 · T03 em andamento, edição e saída entre clientes
+
+- RF-004. Gravamos uma bio temporária na web e confirmamos a persistência ao recarregar. Ao reabrir, o Android exibiu o texto novo. Editamos o texto no Android e a web leu a segunda versão após recarregar. Restauramos a bio original pela web e conferimos os cinco campos originais nos dois clientes. O teste cobre novas consultas, sem atualização automática de uma tela já aberta.
+- RF-005 e ADR-007. O Android retirou os dados privados ao iniciar a saída e exibiu “Sessão encerrada”. Após encerrar e reabrir o processo, o app permaneceu na tela de entrada. Uma nova consulta na web às 16h39 retornou o perfil original sem pedir login.
+- Validação local com `pnpm test` (16 testes aprovados) e `pnpm typecheck` (quatro pacotes aprovados). Apenas documentação alterada no repositório.
+- A web já exibia o perfil às 16h32. Às 16h43, após a saída Android e além dos 600 segundos de validade máxima do primeiro token, recarregar /perfil devolveu os mesmos cinco valores sem login. Evidência funcional de renovação web independente, sem inspecionar tokens.
+- Sair da conta na web levou à página pública. Tanto Voltar quanto abrir diretamente /perfil levaram ao login do Auth0 sem formulário privado. Ambos os clientes ficaram desconectados. Esta rodada testou a saída Android com web ativa. A saída web ocorreu depois, sem sessão Android ativa.
+- Próximo passo é revisar o aceite da T03 com foco em acessibilidade, validação de formulários e pendências de manutenção. Registrar separadamente a limitação do iOS nativo e as provas de produção do ADR-007.
