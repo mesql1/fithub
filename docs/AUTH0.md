@@ -201,4 +201,4 @@ O Expo usa o cliente Mobile com o identificador provisório `test.fithub.mobile`
 test.fithub.mobile.auth0://<EXPO_PUBLIC_AUTH0_DOMAIN>/android/test.fithub.mobile/callback
 ```
 
-Validar login e saída no emulador. O retorno iOS requer configuração e teste próprios. O bundle JavaScript não comprova integração nativa.
+Em 29/12/2026 o painel do FitHub Mobile em Dev confirmou o salvamento e, após recarregar, exibiu três endereços em cada campo. Permaneceram os retornos locais e os da prova T02, junto ao novo retorno Android. Validar login e saída no emulador. O retorno iOS requer configuração e teste próprios. O bundle JavaScript não comprova integração nativa.
