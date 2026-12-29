@@ -323,3 +323,9 @@
 - [Prova de isolamento](AUTH0.md#rf-005--troca-de-conta-no-android-em-27122026) com Auth0 Dev. Nova conta autenticada sem perfil no Android, sem dados visíveis da conta anterior. O Brave manteve o perfil original. As duas sessões ficaram abertas.
 - Apenas documentação alterada. Passaram os 17 testes de lib/profile.test.mjs no Expo e os dois testes de isolamento e ciclo do perfil em tests/test_identity.py com PostgreSQL e rollback. Diff e link conferidos.
 - Próxima ação de aceite é conferir RF-003 em 28/12 após 432000 segundos completos desde a emissão. Preservar o link até lá. Para ampliar RF-005, testar a troca entre dois perfis já cadastrados. A corrida entre saída e renovação com o provedor e a prova iOS continuam pendentes.
+
+### 28/12/2026 · troca entre dois perfis cadastrados
+
+- RF-005 aprovado para [leitura após troca de conta no Android](AUTH0.md#rf-005--dois-perfis-cadastrados-no-android-em-28122026). Login por senha, saída e entrada pelo Google no mesmo emulador. Leituras repetidas e conferência agregada no PostgreSQL confirmaram a separação dos perfis. Sessão Google mantida.
+- Apenas documentação alterada. Passaram 17 testes de lib/profile.test.mjs no Expo e dois de tests/test_identity.py com PostgreSQL e rollback, selecionados por profile_isolation ou profile_lifecycle_across_clients.
+- RF-003 segue pendente. A entrega foi registrada em 23/12 às 23h48 no horário de Brasília. Testar o link reservado a partir de 28/12 às 23h49, sem registrar o link. Permanecem pendentes a prova iOS e a corrida entre saída e renovação com o provedor antes da produção.

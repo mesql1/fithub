@@ -180,3 +180,9 @@ Restauramos o encaminhamento e o emulador recebeu HTTP 200 de /health. O aplicat
 Após a saída online da conta com perfil, a nova entrada no mesmo emulador mostrou token aceito e ausência de perfil. Consultar novamente manteve esse resultado. O cliente só apresenta essa mensagem para HTTP 404 com código PROFILE_NOT_FOUND. O identificador, o nome de usuário e a bio anteriores não apareceram. No Brave, recarregar a página e repetir a consulta preservou o identificador do perfil original.
 
 A prova cobre a troca de uma conta com perfil para outra sem perfil. Não criamos nem editamos perfis. A comparação visual entre dois perfis preenchidos no mesmo aparelho permanece fora desta execução.
+
+### RF-005 · dois perfis cadastrados no Android em 28/12/2026
+
+No mesmo emulador FitHub35, a conta de e-mail e senha exibiu a bio de teste preenchida. Uma nova consulta confirmou o perfil. Ao sair, os dados desapareceram durante a espera e o aplicativo confirmou o encerramento. Após a entrada pelo Google, o aplicativo exibiu outro identificador, outro nome de usuário e a bio vazia. A consulta seguinte manteve o segundo perfil sem exibir os dados do primeiro.
+
+A conferência agregada no PostgreSQL de teste confirmou dois identificadores e dois nomes de usuário distintos. A conta de senha manteve a bio original e a do Google permaneceu com a bio vazia. O teste cobre a leitura do perfil após a troca de conta. Não houve edição dos perfis pelo aplicativo.
