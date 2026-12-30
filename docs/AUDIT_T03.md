@@ -1,6 +1,6 @@
 # FitHub | Auditoria dos clientes · 29/12/2026
 
-**Parecer parcial.** Manter a T03 em andamento. A avaliação inicial abaixo se refere a `c46e4a5`. A seção final atualiza as pendências após a implementação e os testes autenticados.
+**T03 aceita em 29/12/2026 para a base Web e Android.** A avaliação inicial se refere a `c46e4a5`. As seções seguintes registram as correções e as provas autenticadas em `26e2101`. Os limites de plataforma e de acessibilidade estão no parecer final.
 
 ## Avaliação inicial em c46e4a5
 
@@ -47,3 +47,9 @@ O [ROADMAP](ROADMAP.md) prevê validação iOS em separado. Antes de liberar cad
 - **Isolamento.** Bases temporárias descartadas, serviço original e portas restaurados. Após recarga da web e reabertura do app, os cinco campos originais foram conferidos nos dois clientes.
 - **TalkBack.** No Android 15, o foco passou de quilogramas a libras com rolagem automática. O toque duplo selecionou a unidade e permitiu salvar no perfil descartável. O gesto seguinte focalizou a confirmação de gravação. A primeira execução estava sem saída de áudio e só comprovou o foco e os gestos.
 - **Zoom.** O Brave no Windows confirmou zoom nativo de 200% na página inicial. Cabeçalho, descrição e acesso ao perfil permaneceram visíveis e utilizáveis. O link levou ao login da rota privada.
+- **Perfil autenticado a 200%.** No Brave, os cinco campos, instruções e botões permaneceram legíveis por rolagem vertical, sem sobreposição ou necessidade de rolagem horizontal na janela testada. A partir da bio, três avanços com Tab alcançaram Salvar alterações com contorno visível. Sem envio de dados. Zoom restaurado e confirmado em 100%.
+- **Leitura com áudio.** No emulador Android 15 reiniciado com áudio, o foco e a fala do TalkBack coincidiram para Quilogramas, incluindo o estado selecionado, e Salvar alterações, incluindo a função de botão. Não houve gravação de alterações no perfil. TalkBack desligado após a prova.
+
+## Parecer final
+
+O conjunto de evidências cobre a base dos clientes, autenticação, retorno à rota privada, cadastro, edição, falhas, concorrência e acessibilidade dos controles testados. A voz usada pronunciou os rótulos com sotaque inglês e anunciou a função como “button”. Reavaliar a pronúncia com voz pt-BR e testar os anúncios automáticos de sucesso e erro na revisão de acessibilidade da T12. A prova de foco na confirmação de gravação não mediu sua leitura automática. A validação nativa de iOS, a matriz de compatibilidade e a jornada J01 completa seguem o [roadmap](ROADMAP.md).

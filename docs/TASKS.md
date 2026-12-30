@@ -4,7 +4,7 @@
 
 - [x] T01 · Base local. Sem dependências. Criar backend FastAPI, GET /health, teste Pytest, configuração e README para Windows. Exportar OpenAPI e validar schema. CI inicial de lint e testes. Aceite em checkout limpo com HTTP 200 e {"status":"ok"}.
 - [x] T02 · Identidade, após T01. RF-001–005. Testar adapter gerenciado, recuperação, expiração, logout e revogação. Mapear identidade interna no Postgres via Alembic. Isolar simulação local. Evidência AT-01 no perfil. Validar integração Auth0 do ADR-007.
-- [~] T03 · Clientes, após T02. Criar workspace, Next.js e Expo, cliente TS gerado, autenticação, perfil, tokens visuais. Testar rotas privadas e retorno após login. RNF-009/010/014.
+- [x] T03 · Clientes, após T02. Criar workspace, Next.js e Expo, cliente TS gerado, autenticação, perfil, tokens visuais. Testar rotas privadas e retorno após login. RNF-009/010/014. [Evidências e limites](AUDIT_T03.md).
 - [ ] T04 · Catálogo e editor, após T03. RF-007–014. Templates, exercícios, draft e arquivo. Persistir ordem e revisão. Verificar edição concorrente e restauração privada.
 - [ ] T05 · Mídia e snapshots, após T04. RF-015,040,041,044. Upload privado, vínculos, versões sequenciais e snapshot de execução. AT-01/12. Cobrir conteúdo inválido e leitura indevida.
 - [ ] T06 · Execução online, após T05. RF-016–022,028–030. Sessão única, controles de série, tempo, conclusão parcial, descarte e recibos. AT-02/03/10.
@@ -395,3 +395,9 @@
 
 - [AUDIT_T03](AUDIT_T03.md) registra cadastro autenticado nos dois clientes com PostgreSQL isolado, validação de identificador curto, contagens e restauração dos perfis. As duas bases temporárias foram descartadas. Zoom nativo de 200% confirmado na página inicial do Brave. TalkBack confirmou navegação, seleção, gravação e foco na mensagem de sucesso. Leitor desligado ao final.
 - Reiniciado FitHub35 com áudio e pontes 8000 e 8081. A automação não conseguiu trazer a nova janela ao primeiro plano. Próxima ação é abrir o FitHub no emulador, repetir a leitura com áudio e verificar o perfil autenticado no Brave a 200%, restaurando o zoom ao final. Apenas TASKS e AUDIT_T03 alterados, sem mudança de código ou arquitetura.
+
+### 29/12/2026 · T03 aceita para a base Web e Android
+
+- Perfil autenticado no Brave a 200% legível por rolagem vertical, com foco de teclado visível em Salvar alterações. Zoom restaurado para 100%. TalkBack no Android 15 anunciou a unidade selecionada e o botão de salvar. Leitor desligado e perfil preservado.
+- Atualizados TASKS e [AUDIT_T03](AUDIT_T03.md). Sem alteração de código ou arquitetura. Evidência automatizada anterior em `26e2101` com quatro fluxos de CI aprovados. Nesta rodada, testes manuais e revisão do diff.
+- Em T12, revisar voz pt-BR, anúncios automáticos e matriz de compatibilidade. iOS nativo segue sem validação. Próxima tarefa é planejar T04 pelo catálogo de exercícios e pelas regras de acesso de RF-007–014.
