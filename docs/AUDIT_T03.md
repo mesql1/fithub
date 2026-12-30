@@ -1,8 +1,8 @@
 # FitHub | Auditoria dos clientes · 29/12/2026
 
-**Parecer parcial.** Manter a T03 em andamento. A avaliação inicial abaixo se refere a `c46e4a5`. Os fluxos reais registrados em [TASKS](TASKS.md) ocorreram antes desses ajustes. A seção final atualiza as pendências após a implementação.
+**Parecer parcial.** Manter a T03 em andamento. A avaliação inicial abaixo se refere a `c46e4a5`. A seção final atualiza as pendências após a implementação e os testes autenticados.
 
-## O que foi demonstrado
+## Avaliação inicial em c46e4a5
 
 | Critério | Evidência | Limite |
 |---|---|---|
@@ -32,4 +32,11 @@ O [ROADMAP](ROADMAP.md) prevê validação iOS em separado. Antes de liberar cad
 - **Falhas.** O formulário web foi exercitado em jsdom com o componente React e uma função de gravação simulada. O teste cobre validação de campos vazios, identificador curto, falha de rede, preservação da edição, chave de repetição e conflito. O transporte compartilhado diferencia 409 PROFILE_CHANGED de identificador ocupado. No Android, falha temporária ao renovar durante a gravação preserva o formulário. A ausência de credenciais ainda remove dados privados.
 - **Acessibilidade.** O axe-core não relatou violações nos formulários de cadastro e edição simulados. Contraste de texto e borda é verificado separadamente pelos testes de tokens. O jsdom não mede geometria, zoom ou fala. O Android agora informa por texto por que a gravação está desabilitada.
 - **Manutenção.** Biome configurado para lint e formatação de apps e packages na CI, com arquivos gerados excluídos. Tipos atualizados no cliente e na prova web. Não houve alteração no esquema físico do banco.
-- **Validação real pendente.** Executar o roteiro de campos independentes acima. Em seguida, alterar o mesmo campo a partir do mesmo estado, salvar em um cliente e confirmar no outro o conflito com edição preservada. Restaurar os valores originais. Conferir falha de rede no aparelho, ampliação, teclado e leitura dos estados. Manter iOS nativo e a jornada J01 completa nas etapas previstas no roadmap.
+
+## Validação autenticada de 26e2101 em 29/12/2026
+
+- **Campos diferentes.** A web gravou a bio e o Android, ainda com a versão anterior, gravou a unidade. A resposta no Android e a recarga da web mostraram os dois valores. Com a ordem invertida, a resposta da web e uma nova consulta confirmaram a unidade definida pelo Android e a nova bio.
+- **Falha e conflito.** A partir da bio anterior, o Android editou o mesmo campo com o teclado virtual. Sem a ponte local da API na porta 8000, salvar mostrou erro e manteve o texto. Após restaurar a ponte, o reenvio avisou sobre a alteração concorrente e ofereceu descarte explícito. O texto local continuou disponível e a consulta web confirmou que a bio persistida permaneceu intacta. A prova simulou indisponibilidade da API, sem desligar a internet do aparelho.
+- **Restauração.** A web restaurou a bio inicial. Após descartar o rascunho de teste no Android e recarregar a web, os cinco campos coincidiram com os valores iniciais.
+- **Ampliação.** No emulador Android 15, com escala de fonte 2.0, os campos, instruções, opções e botões permaneceram legíveis e acessíveis por rolagem. Escala restaurada para 1.0. O atalho de zoom no navegador integrado não alterou a largura nem a densidade observadas. O teste responsivo anterior não comprova zoom real a 200%.
+- **Pendências.** Conferir zoom real na web e leitura dos estados com tecnologia assistiva. Cadastro no cliente final ainda sem prova autenticada. iOS nativo e jornada J01 completa seguem o roadmap.

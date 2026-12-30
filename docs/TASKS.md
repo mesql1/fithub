@@ -385,3 +385,8 @@
 - Biome, lint e formatação na CI de clientes. Formatação inicial aplicada ao workspace. Novos testes de formulário em apps/web/tests/profile-form.test.mjs com jsdom e axe-core. Cobertura de conflito, falha de rede e reenvio. Sem dados de usuários nos testes.
 - Ruff check, Ruff format --check e mypy aprovados. Pytest com 48 testes aprovados em PostgreSQL descartável na porta 55449. Instalação congelada, peers, lint e formatação de 32 arquivos, tipos, build Next, 20 testes de clientes, exportação JS Android/iOS e revisão do diff aprovados.
 - Próximo passo é executar o roteiro autenticado de AUDIT_T03 nos dois clientes atualizados. Conferir acessibilidade manual e comportamento offline antes do aceite. Não iniciar T04 nesta rodada.
+
+### 29/12/2026 · T03 em andamento, validação autenticada
+
+- Em `26e2101`, os quatro fluxos do GitHub Actions passaram. Web e Android preservaram alterações independentes nas duas ordens. O Android manteve o rascunho durante falha da API e detectou conflito ao reenviar. Restaurados o perfil, a ponte local e a escala de fonte após o teste a 200%.
+- Rodada de validação registrada em [AUDIT_T03](AUDIT_T03.md) e TASKS, sem mudanças de arquitetura ou código. Próxima ação é verificar leitor de tela e zoom web real a 200%. Falta demonstrar cadastro nos clientes finais com conta sem perfil.
