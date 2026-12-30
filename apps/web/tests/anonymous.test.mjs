@@ -9,7 +9,14 @@ test("protects identity and keeps access tokens server-side", { timeout: 20_000 
   const origin = "http://127.0.0.1:3011";
   const server = spawn(
     process.execPath,
-    [createRequire(import.meta.url).resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", "3011"],
+    [
+      createRequire(import.meta.url).resolve("next/dist/bin/next"),
+      "start",
+      "--hostname",
+      "127.0.0.1",
+      "--port",
+      "3011",
+    ],
     {
       cwd: new URL("../", import.meta.url),
       env: {
@@ -85,7 +92,7 @@ test("concurrent refresh and logout serialize even on failure", async () => {
   const events = [];
   const refresh = serialized("a", async () => {
     events.push("refresh");
-    await new Promise(done => setImmediate(done));
+    await new Promise((done) => setImmediate(done));
     events.push("failed");
     throw Error("offline");
   });

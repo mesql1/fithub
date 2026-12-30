@@ -30,12 +30,15 @@ export async function proxy(request: NextRequest) {
       } catch {
         // Always remove the local session, including after a network failure.
       }
-      const result = await auth0.middleware(new NextRequest(new URL("/auth/logout", request.url), {
-        headers: { cookie: request.headers.get("cookie") ?? "" },
-      }));
+      const result = await auth0.middleware(
+        new NextRequest(new URL("/auth/logout", request.url), {
+          headers: { cookie: request.headers.get("cookie") ?? "" },
+        }),
+      );
       if (!confirmed) {
         const warning = new NextResponse("Sessão local encerrada. Saída remota não confirmada.", {
-          status: 503, headers: { "Cache-Control": "no-store" },
+          status: 503,
+          headers: { "Cache-Control": "no-store" },
         });
         for (const cookie of result.cookies.getAll()) warning.cookies.set(cookie);
         return warning;

@@ -6,14 +6,13 @@ function configurePaths(gradle, platform) {
   if (gradle.language !== "groovy" || !block.test(gradle.contents)) {
     throw new Error("Expected Android app defaultConfig in build.gradle");
   }
-  return gradle.contents.replace(block,
-    `$&\n        externalNativeBuild { cmake { arguments "${arg}" } }`);
+  return gradle.contents.replace(block, `$&\n        externalNativeBuild { cmake { arguments "${arg}" } }`);
 }
 
 module.exports = function withShortObjectPaths(config) {
   if (process.platform !== "win32") return config;
   const { withAppBuildGradle } = require("expo/config-plugins");
-  return withAppBuildGradle(config, app => {
+  return withAppBuildGradle(config, (app) => {
     app.modResults.contents = configurePaths(app.modResults, process.platform);
     return app;
   });

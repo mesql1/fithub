@@ -177,6 +177,8 @@ Use Node 24.24.0 e pnpm 11.25.0 na raiz. As provas em `spikes/` têm instalaçõ
 ```powershell
 pnpm install --frozen-lockfile
 pnpm peers check
+pnpm lint
+pnpm format:check
 pnpm generate:api
 git diff --exit-code -- packages/api-client/src/api.generated.ts
 pnpm typecheck
@@ -184,6 +186,8 @@ pnpm --filter @fithub/web build
 pnpm test
 pnpm --filter @fithub/mobile bundle
 ```
+
+Use `pnpm format` para aplicar a formatação nos clientes e pacotes. O Biome ignora tipos gerados, dependências e saídas nativas. A CI verifica lint e formatação sem modificar arquivos. Após mudar o OpenAPI, regenere também os tipos da prova com `pnpm --dir spikes/next-auth0 generate:api`.
 
 Para usar o perfil, inicie a API configurada com PostgreSQL e Auth0. Crie `apps/web/.env.local` e `apps/mobile/.env.local` a partir dos respectivos `.env.example` caso ainda não existam. Use os clientes distintos descritos em [Auth0](docs/AUTH0.md). O Next precisa do segredo do cliente web e de um AUTH0_SECRET aleatório próprio. Toda variável EXPO_PUBLIC é pública.
 

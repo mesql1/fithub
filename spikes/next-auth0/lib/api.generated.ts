@@ -124,6 +124,24 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /** ProfilePatch */
+        ProfilePatch: {
+            /** Bio */
+            bio?: string;
+            /** Display Name */
+            display_name?: string;
+            /** Handle */
+            handle?: string;
+            /**
+             * Preferred Unit
+             * @enum {string}
+             */
+            preferred_unit?: "kg" | "lb";
+            /** Previous */
+            previous?: components["schemas"]["Edit"];
+            /** Timezone */
+            timezone?: string;
+        };
         /** Register */
         Register: {
             /** Display Name */
@@ -303,7 +321,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Edit"];
+                "application/json": components["schemas"]["ProfilePatch"];
             };
         };
         responses: {

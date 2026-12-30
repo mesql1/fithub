@@ -106,3 +106,9 @@ O aceite da T02 confirma o uso do Auth0 com autorização no FastAPI para a cont
 O workspace pnpm reúne apps/web e apps/mobile. Os pacotes api-client e design-tokens compartilham contrato, nome e estilos básicos. Os tipos são gerados de backend/openapi.json. A CI verifica divergências. As provas da T02 conservam seus próprios lockfiles para reprodução. O layout hoisted facilita a resolução de módulos nativos e a versão de react-dom acompanha o React do Expo.
 
 Com apenas o perfil como destino privado, usamos CSS e StyleSheet e adiamos uma biblioteca de navegação mobile até existir outro destino. No Next, o armazenamento de sessão em memória limita o desenvolvimento a um processo. Antes de escalar, validar armazenamento compartilhado e exclusão mútua entre processos para renovação e saída. No Expo, o SDK gerencia as credenciais nativas.
+
+### T03 · Edição concorrente do perfil e manutenção em 29/12/2026
+
+Web e Android enviam apenas os campos alterados e seus valores anteriores. A API compara esses valores durante a transação que já bloqueia o perfil. Uma revisão única por perfil também recusaria gravações independentes em campos distintos. A comparação por campo permite essas gravações sem migração e detecta divergências atuais, mas não detecta uma sequência que retorna ao valor original. O controle de revisão de rascunhos da T04 permanece independente. A opção de omitir os valores anteriores mantém compatibilidade com as provas T02.
+
+Biome no workspace de clientes reúne lint e formatação em uma dependência de desenvolvimento. A CI valida os dois comandos com a versão fixada e o mesmo escopo local. Ruff e mypy permanecem no backend.

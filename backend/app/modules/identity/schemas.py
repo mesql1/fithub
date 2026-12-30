@@ -62,6 +62,10 @@ class Edit(ProfileInput):
         return value
 
 
+class ProfilePatch(Edit):
+    previous: Edit | SkipJsonSchema[None] = Field(default_factory=omitted)
+
+
 class Profile(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID

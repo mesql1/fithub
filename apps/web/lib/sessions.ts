@@ -47,7 +47,9 @@ const pending = new Map<string, Promise<void>>();
 export async function serialized<T>(key: string, task: () => Promise<T>): Promise<T> {
   const previous = pending.get(key);
   let resolve!: () => void;
-  const promise = new Promise<void>(done => { resolve = done; });
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
   pending.set(key, promise);
   try {
     await previous;

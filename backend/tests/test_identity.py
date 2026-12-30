@@ -401,6 +401,42 @@ def test_individual_logout(client: TestClient) -> None:
     assert client.get(path, headers=mobile).status_code == 401
 
 
+@pytest.mark.usefixtures("profile_db")
+def test_conditional_profile_patch(client: TestClient) -> None:
+    path = "/api/v1/me"
+    web = {"Authorization": "Bearer " + token()}
+    mobile = {"Authorization": "Bearer " + token(azp="native")}
+    created = client.post(
+        path,
+        headers={**web, "Idempotency-Key": str(uuid4())},
+        json={"handle": "runner", "display_name": "Ana"},
+    )
+    assert created.status_code == 201
+    edit = {"bio": "Web", "previous": {"bio": ""}}
+    for _ in range(2):  # Retrying a committed write after a lost response is safe.
+        assert client.patch(path, headers=web, json=edit).status_code == 200
+    other = {"preferred_unit": "lb", "previous": {"preferred_unit": "kg"}}
+    saved = client.patch(path, headers=mobile, json=other)
+    assert saved.status_code == 200
+    assert saved.json()["bio"] == "Web"
+    conflict = client.patch(
+        path,
+        headers=mobile,
+        json={
+            "bio": "Mobile",
+            "display_name": "Bia",
+            "previous": {"bio": "", "display_name": "Ana"},
+        },
+    )
+    assert conflict.status_code == 409
+    assert conflict.json()["code"] == "PROFILE_CHANGED"
+    assert "Web" not in conflict.text
+    for previous in (None, {}, {"timezone": "UTC"}, {"bio": None}):
+        invalid = {"bio": "invalid", "previous": previous}
+        assert client.patch(path, headers=web, json=invalid).status_code == 422
+    assert client.get(path, headers=web).json() == saved.json()
+
+
 def test_patch_schema() -> None:
     from pydantic import ValidationError
 

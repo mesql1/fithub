@@ -1,0 +1,6 @@
+{
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["apps/**", "packages/**", "!!**/api.generated.ts", "!!**/node_modules", "!!**/.next", "!!apps/mobile/android", "!!apps/mobile/ios", "!!apps/mobile/dist"] },
+  "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 110 },
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } }
+}

@@ -1,6 +1,6 @@
 # FitHub | Auditoria dos clientes · 29/12/2026
 
-**Parecer parcial.** Manter a T03 em andamento. A base avaliada foi `c46e4a5`, seguida pelos ajustes desta auditoria. Os fluxos reais registrados em [TASKS](TASKS.md) ocorreram antes desses ajustes. Repetir o cenário de edição nos clientes atualizados antes do aceite.
+**Parecer parcial.** Manter a T03 em andamento. A avaliação inicial abaixo se refere a `c46e4a5`. Os fluxos reais registrados em [TASKS](TASKS.md) ocorreram antes desses ajustes. A seção final atualiza as pendências após a implementação.
 
 ## O que foi demonstrado
 
@@ -25,3 +25,11 @@ No banco isolado, os 38 testes de identidade passaram. Uma prova temporária adi
 Antes de encerrar a T03, abrir o mesmo perfil de teste nos dois clientes. Salvar uma bio na web. Sem recarregar o Android, mudar só a unidade e salvar. Conferir as duas alterações nos dois clientes, repetir na direção inversa e restaurar os dados originais. Conferir também os erros de cadastro, a preservação do texto após falha de rede e a acessibilidade dos campos. Completar lint e formatação conforme RNF-014.
 
 O [ROADMAP](ROADMAP.md) prevê validação iOS em separado. Antes de liberar cada plataforma, revisar a matriz de compatibilidade e os testes nativos. Antes de produção, validar as restrições de sessão registradas em [DECISIONS](DECISIONS.md) e [AUDIT_T02](AUDIT_T02.md).
+
+## Reavaliação após as correções de 29/12/2026
+
+- **Concorrência.** Web e mobile enviam os valores anteriores dos campos alterados. O teste `test_conditional_profile_patch` exercita duas identidades de cliente para a mesma conta no PostgreSQL. Verifica alterações independentes, repetição idempotente, rejeição integral de um lote com conflito, dados anteriores inválidos e ausência de valores privados no erro. O PATCH legado sem `previous` continua incondicional.
+- **Falhas.** O formulário web foi exercitado em jsdom com o componente React e uma função de gravação simulada. O teste cobre validação de campos vazios, identificador curto, falha de rede, preservação da edição, chave de repetição e conflito. O transporte compartilhado diferencia 409 PROFILE_CHANGED de identificador ocupado. No Android, falha temporária ao renovar durante a gravação preserva o formulário. A ausência de credenciais ainda remove dados privados.
+- **Acessibilidade.** O axe-core não relatou violações nos formulários de cadastro e edição simulados. Contraste de texto e borda é verificado separadamente pelos testes de tokens. O jsdom não mede geometria, zoom ou fala. O Android agora informa por texto por que a gravação está desabilitada.
+- **Manutenção.** Biome configurado para lint e formatação de apps e packages na CI, com arquivos gerados excluídos. Tipos atualizados no cliente e na prova web. Não houve alteração no esquema físico do banco.
+- **Validação real pendente.** Executar o roteiro de campos independentes acima. Em seguida, alterar o mesmo campo a partir do mesmo estado, salvar em um cliente e confirmar no outro o conflito com edição preservada. Restaurar os valores originais. Conferir falha de rede no aparelho, ampliação, teclado e leitura dos estados. Manter iOS nativo e a jornada J01 completa nas etapas previstas no roadmap.

@@ -12,6 +12,8 @@ PATCH aceita os campos abaixo, sem null. Para limpar a bio envie string vazia. H
 
 Omissão em PATCH preserva o valor de cada campo. O objeto vazio é válido. Enviar null em qualquer campo resulta em 422 INVALID_FIELD.
 
+Os clientes da T03 enviam em `previous` os valores originais de exatamente os campos alterados. Por exemplo, `{"bio":"Treino A","previous":{"bio":""}}`. Chaves diferentes entre a edição e os valores anteriores resultam em 422. Sob bloqueio da linha, se o valor armazenado for diferente tanto do original quanto do solicitado, a API recusa a operação inteira com 409 `PROFILE_CHANGED`. O erro não inclui os dados do perfil. A repetição de uma gravação já efetivada é aceita. O cliente preserva a edição e permite descartá-la para consultar os dados atuais. Omitir `previous` mantém o comportamento das provas anteriores, sem detecção de conflitos.
+
 ### Saída individual · T02
 
 POST /api/v1/session/logout sem corpo exige Bearer válido, inclusive para quem ainda precisa confirmar o e-mail. Exige azp autorizado e UUID v4 assinado em `https://api.fithub.test/session_id`. A API recusa tokens com exp − iat superior a 600 segundos. A primeira saída e a repetição com token ainda válido retornam 204. A próxima chamada ao perfil com a mesma sessão recebe 401, inclusive após renovação. Uma operação já autorizada pode terminar. A rota trata autenticação, separada das sessões de treino.
@@ -24,7 +26,7 @@ T = titular autenticado, A = autenticado, P = público conforme divulgação, M 
 | Método e caminho | Acesso | Entrada → resultado |
 |---|---|---|
 | POST /me | A | handle, display_name → perfil privado |
-| GET /me, PATCH /me | T | handle, display_name, bio, timezone, preferred_unit → perfil próprio |
+| GET /me, PATCH /me | T | handle, display_name, bio, timezone, preferred_unit, previous opcional no PATCH → perfil próprio |
 | GET /profiles/{handle} | P | campos divulgados e planos públicos paginados |
 | POST /me/data-requests | T | kind export ou delete, confirmação e reautenticação → 202 com id e status |
 | GET /me/data-requests/{id} | T | status e acesso temporário mediado à exportação pronta |

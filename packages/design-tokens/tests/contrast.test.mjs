@@ -3,10 +3,13 @@ import test from "node:test";
 import { colors, touchTarget } from "../src/index.ts";
 
 function luminance(hex) {
-  return hex.slice(1).match(/../g).reduce((sum, pair, i) => {
-    const c = parseInt(pair, 16) / 255;
-    return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  }, 0);
+  return hex
+    .slice(1)
+    .match(/../g)
+    .reduce((sum, pair, i) => {
+      const c = parseInt(pair, 16) / 255;
+      return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    }, 0);
 }
 
 test("body text has AA contrast and controls allow a 48 unit target", () => {

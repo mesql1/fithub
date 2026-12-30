@@ -6,10 +6,16 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "lint": "biome lint --error-on-warnings --diagnostic-level=warn apps packages",
+    "format": "biome format --write apps packages",
+    "format:check": "biome format apps packages",
     "generate:api": "pnpm --filter @fithub/api-client generate",
     "typecheck": "pnpm -r typecheck",
     "test": "node --test packages/*/tests/*.test.mjs apps/*/tests/*.test.mjs",
     "web": "pnpm --filter @fithub/web dev",
     "mobile": "pnpm --filter @fithub/mobile start"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
   }
 }

@@ -141,6 +141,46 @@
         "title": "Profile",
         "type": "object"
       },
+      "ProfilePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "bio": {
+            "maxLength": 500,
+            "title": "Bio",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "handle": {
+            "pattern": "^[a-z0-9_]{3,30}$",
+            "title": "Handle",
+            "type": "string"
+          },
+          "preferred_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Preferred Unit",
+            "type": "string"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/Edit",
+            "title": "Previous"
+          },
+          "timezone": {
+            "maxLength": 100,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "title": "ProfilePatch",
+        "type": "object"
+      },
       "Register": {
         "additionalProperties": false,
         "properties": {
@@ -268,7 +308,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Edit"
+                "$ref": "#/components/schemas/ProfilePatch"
               }
             }
           },

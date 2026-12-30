@@ -20,6 +20,8 @@ jobs:
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm peers check
+      - run: pnpm lint
+      - run: pnpm format:check
       - run: pnpm generate:api && git diff --exit-code -- packages/api-client/src/api.generated.ts
       - run: pnpm typecheck
       - run: pnpm --filter @fithub/web build

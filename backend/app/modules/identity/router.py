@@ -12,7 +12,7 @@ from app.core.auth import Identity, current_identity, logout_identity, unauthori
 from app.core.db import database
 
 from .models import AuthIdentity, RevokedSession, User
-from .schemas import Edit, Profile, Register
+from .schemas import Profile, ProfilePatch, Register
 
 router = APIRouter(prefix="/api/v1", tags=["identity"])
 Database = Annotated[Session, Depends(database)]
@@ -118,9 +118,18 @@ def read_profile(user: Annotated[User, Depends(owner)]) -> User:
 
 @router.patch("/me", response_model=Profile)
 def update_profile(
-    body: Edit, user: Annotated[User, Depends(owner)], db: Database
+    body: ProfilePatch, user: Annotated[User, Depends(owner)], db: Database
 ) -> User:
-    for field, value in body.model_dump(exclude_unset=True).items():
+    changes = body.model_dump(exclude_unset=True, exclude={"previous"})
+    # owner() holds the row lock until commit. Compare every field before writing.
+    if body.previous is not None:
+        previous = body.previous.model_dump(exclude_unset=True)
+        if previous.keys() != changes.keys():
+            raise HTTPException(422, "INVALID_FIELD")
+        for field, value in changes.items():
+            if getattr(user, field) not in (previous[field], value):
+                raise HTTPException(409, "PROFILE_CHANGED")
+    for field, value in changes.items():
         setattr(user, field, value)
     try:
         db.commit()
