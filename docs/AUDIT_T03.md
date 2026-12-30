@@ -40,3 +40,10 @@ O [ROADMAP](ROADMAP.md) prevê validação iOS em separado. Antes de liberar cad
 - **Restauração.** A web restaurou a bio inicial. Após descartar o rascunho de teste no Android e recarregar a web, os cinco campos coincidiram com os valores iniciais.
 - **Ampliação.** No emulador Android 15, com escala de fonte 2.0, os campos, instruções, opções e botões permaneceram legíveis e acessíveis por rolagem. Escala restaurada para 1.0. O atalho de zoom no navegador integrado não alterou a largura nem a densidade observadas. O teste responsivo anterior não comprova zoom real a 200%.
 - **Pendências.** Conferir zoom real na web e leitura dos estados com tecnologia assistiva. Cadastro no cliente final ainda sem prova autenticada. iOS nativo e jornada J01 completa seguem o roadmap.
+
+## Cadastro e acessibilidade em 29/12/2026
+
+- **Primeiro perfil.** As sessões existentes do Auth0 Dev foram usadas com duas bases PostgreSQL vazias, migradas até `c6ee4232f813`, uma por cliente. O navegador bloqueou o envio de um identificador de duas letras e manteve o foco no campo. O Android explicou a falta do nome e depois do identificador, mantendo o botão desabilitado com duas letras. Dados válidos abriram Meu perfil nos dois clientes. A web manteve os valores após recarga. Cada base continha exatamente um usuário e um vínculo de identidade. Esta prova cobre criar perfil após autenticação, sem criar outra conta no provedor.
+- **Isolamento.** Bases temporárias descartadas, serviço original e portas restaurados. Após recarga da web e reabertura do app, os cinco campos originais foram conferidos nos dois clientes.
+- **TalkBack.** No Android 15, o foco passou de quilogramas a libras com rolagem automática. O toque duplo selecionou a unidade e permitiu salvar no perfil descartável. O gesto seguinte focalizou a confirmação de gravação. A primeira execução estava sem saída de áudio e só comprovou o foco e os gestos.
+- **Zoom.** O Brave no Windows confirmou zoom nativo de 200% na página inicial. Cabeçalho, descrição e acesso ao perfil permaneceram visíveis e utilizáveis. O link levou ao login da rota privada.

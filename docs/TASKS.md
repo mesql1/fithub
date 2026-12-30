@@ -390,3 +390,8 @@
 
 - Em `26e2101`, os quatro fluxos do GitHub Actions passaram. Web e Android preservaram alterações independentes nas duas ordens. O Android manteve o rascunho durante falha da API e detectou conflito ao reenviar. Restaurados o perfil, a ponte local e a escala de fonte após o teste a 200%.
 - Rodada de validação registrada em [AUDIT_T03](AUDIT_T03.md) e TASKS, sem mudanças de arquitetura ou código. Próxima ação é verificar leitor de tela e zoom web real a 200%. Falta demonstrar cadastro nos clientes finais com conta sem perfil.
+
+### 29/12/2026 · T03 em andamento, cadastro e acessibilidade
+
+- [AUDIT_T03](AUDIT_T03.md) registra cadastro autenticado nos dois clientes com PostgreSQL isolado, validação de identificador curto, contagens e restauração dos perfis. As duas bases temporárias foram descartadas. Zoom nativo de 200% confirmado na página inicial do Brave. TalkBack confirmou navegação, seleção, gravação e foco na mensagem de sucesso. Leitor desligado ao final.
+- Reiniciado FitHub35 com áudio e pontes 8000 e 8081. A automação não conseguiu trazer a nova janela ao primeiro plano. Próxima ação é abrir o FitHub no emulador, repetir a leitura com áudio e verificar o perfil autenticado no Brave a 200%, restaurando o zoom ao final. Apenas TASKS e AUDIT_T03 alterados, sem mudança de código ou arquitetura.
