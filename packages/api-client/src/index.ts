@@ -4,6 +4,18 @@ import type { components, paths } from "./api.generated";
 export type Profile = components["schemas"]["Profile"];
 export type Registration = components["schemas"]["Register"];
 export type Edit = components["schemas"]["Edit"];
+export type ProfileFields = Required<Edit>;
+
+// Compare with the form's original values, not a newer server snapshot.
+export function profileChanges(original: ProfileFields, fields: ProfileFields): Edit {
+  const changes: Edit = {};
+  if (fields.handle !== original.handle) changes.handle = fields.handle;
+  if (fields.display_name !== original.display_name) changes.display_name = fields.display_name;
+  if (fields.bio !== original.bio) changes.bio = fields.bio;
+  if (fields.timezone !== original.timezone) changes.timezone = fields.timezone;
+  if (fields.preferred_unit !== original.preferred_unit) changes.preferred_unit = fields.preferred_unit;
+  return changes;
+}
 export type ProfileResult =
   | { state: "ready"; profile: Profile }
   | { state: "missing" | "unverified" | "denied" | "invalid" | "conflict" | "failed" };
@@ -50,11 +62,13 @@ export function profileClient(baseUrl: string, token: string, transport = fetch)
     }, { state: "failed" });
   }
 
+  const getProfile = (signal: AbortSignal) => api.GET("/api/v1/me", { signal });
   return {
-    read: () => profile(signal => api.GET("/api/v1/me", { signal }), true),
+    read: () => profile(getProfile, true),
     register: (body: Registration, key: string) => profile(signal =>
       api.POST("/api/v1/me", { signal, body, params: { header: { "idempotency-key": key } } })),
-    edit: (body: Edit) => profile(signal => api.PATCH("/api/v1/me", { signal, body })),
+    edit: (body: Edit) => Object.keys(body).length === 0
+      ? profile(getProfile) : profile(signal => api.PATCH("/api/v1/me", { signal, body })),
     logout: () => request(async signal =>
       (await api.POST("/api/v1/session/logout", { signal })).response.status === 204, false),
   };

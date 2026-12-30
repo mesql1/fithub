@@ -372,3 +372,9 @@
 - A web já exibia o perfil às 16h32. Às 16h43, após a saída Android e além dos 600 segundos de validade máxima do primeiro token, recarregar /perfil devolveu os mesmos cinco valores sem login. Evidência funcional de renovação web independente, sem inspecionar tokens.
 - Sair da conta na web levou à página pública. Tanto Voltar quanto abrir diretamente /perfil levaram ao login do Auth0 sem formulário privado. Ambos os clientes ficaram desconectados. Esta rodada testou a saída Android com web ativa. A saída web ocorreu depois, sem sessão Android ativa.
 - Próximo passo é revisar o aceite da T03 com foco em acessibilidade, validação de formulários e pendências de manutenção. Registrar separadamente a limitação do iOS nativo e as provas de produção do ADR-007.
+
+### 29/12/2026 · Auditoria parcial da T03
+
+- [Parecer e roteiro de aceite](AUDIT_T03.md). Reproduzida perda de bio com formulário antigo em banco descartável. Em packages/api-client, apps/web e apps/mobile, o PATCH agora inclui só campos alterados. Não houve mudança de API ou migração. Ajustados feedback de gravação, validação e contraste das bordas em packages/design-tokens e DESIGN_SYSTEM.
+- Passaram `pnpm peers check`, `pnpm generate:api` sem divergência, `pnpm typecheck`, `pnpm --filter @fithub/web build`, `pnpm test` (17), `pnpm --filter @fithub/mobile bundle --max-workers 2` (Android e iOS) e `git diff --check`. Em PostgreSQL isolado na porta 55449 passaram 38 testes de identidade e uma prova temporária de concorrência e validação. O Pytest avisou sobre a importação prévia de anyio na prova temporária. O Node avisou sobre detecção de módulos nos testes. Sem linter dedicado nos clientes.
+- Próximo passo é repetir a edição com formulários desatualizados nos clientes reais atualizados e verificar erros, acessibilidade e manutenção antes do aceite. Edições simultâneas do mesmo campo continuam sujeitas à última gravação. T04 não iniciada. Validação nativa iOS separada.

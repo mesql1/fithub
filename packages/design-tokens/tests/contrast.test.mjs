@@ -15,5 +15,8 @@ test("body text has AA contrast and controls allow a 48 unit target", () => {
     for (const bg of ["background", "surface"]) assert.ok(ratio(colors[fg], colors[bg]) >= 4.5);
   }
   assert.ok(ratio(colors.accent, colors.onAccent) >= 4.5);
+  for (const bg of ["background", "surface"]) {
+    assert.ok(ratio(colors.border, colors[bg]) >= 3, "control border on " + bg);
+  }
   assert.ok(touchTarget >= 48);
 });

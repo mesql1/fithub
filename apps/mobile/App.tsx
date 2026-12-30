@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text, View } fro
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { randomUUID } from "expo-crypto";
 import Auth0 from "react-native-auth0";
-import { profileClient, type ProfileResult, type Profile } from "@fithub/api-client";
+import { profileChanges, profileClient, type ProfileFields, type ProfileResult, type Profile } from "@fithub/api-client";
 import { appName, colors, space } from "@fithub/design-tokens";
 import { restore, signOut } from "./lib/session";
 import { Action, Field, styles } from "./ui";
@@ -92,7 +92,7 @@ function Account() {
     });
   }
 
-  function save(data: Fields, key: string) {
+  function save(data: ProfileFields, key: string) {
     void run(async () => {
       if (!auth) return;
       const restored = await restore(auth.credentialsManager);
@@ -103,16 +103,19 @@ function Account() {
         return;
       }
       const api = profileClient(origin, restored.token);
-      const next = result?.state === "missing"
-        ? await api.register({ handle: data.handle, display_name: data.display_name }, key)
-        : await api.edit(data);
+      if (result?.state !== "ready" && result?.state !== "missing") return;
+      const next = result.state === "ready"
+        ? await api.edit(profileChanges(result.profile, data))
+        : await api.register({ handle: data.handle, display_name: data.display_name }, key);
       if (next.state === "denied" || next.state === "unverified") setResult(next);
       if (next.state === "ready") {
         setResult(next);
         setMessage("Perfil salvo.");
-        scroll.current?.scrollTo({ y: 0, animated: false });
+        scroll.current?.scrollToEnd({ animated: false });
       } else {
-        setMessage(next.state === "failed" ? "Falha ao salvar. Tente novamente." : messages[next.state]);
+        const error = next.state === "invalid" && result.state === "missing"
+          ? "Confira o nome de exibição e o identificador." : messages[next.state];
+        setMessage(next.state === "failed" ? "Falha ao salvar. Tente novamente." : error);
       }
     });
   }
@@ -137,13 +140,11 @@ function Account() {
   </ScrollView>;
 }
 
-type Fields = Pick<Profile, "display_name" | "handle" | "bio" | "preferred_unit" | "timezone">;
-
 function ProfileForm({ profile, save, busy, onChange }: {
   onChange: () => void;
-  profile: Profile | null; save: (fields: Fields, key: string) => void; busy: boolean;
+  profile: Profile | null; save: (fields: ProfileFields, key: string) => void; busy: boolean;
 }) {
-  function values(): Fields {
+  function values(): ProfileFields {
     return {
       display_name: profile?.display_name ?? "", handle: profile?.handle ?? "",
       bio: profile?.bio ?? "", timezone: profile?.timezone ?? "UTC", preferred_unit: profile?.preferred_unit ?? "kg",

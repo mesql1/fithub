@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { profileClient, type ProfileResult } from "@fithub/api-client";
+import { profileChanges, profileClient, type ProfileResult } from "@fithub/api-client";
 import { auth0 } from "../../lib/auth0";
 import { ProfileForm } from "./profile-form";
 
@@ -18,6 +18,7 @@ export default async function ProfilePage() {
   const subject = session.user.sub;
   const sid = session.internal.sid;
   const creating = result.state === "missing";
+  const original = result.state === "ready" ? result.profile : null;
 
   async function save(data: FormData, key: string): Promise<ProfileResult> {
     "use server";
@@ -27,10 +28,15 @@ export default async function ProfilePage() {
     const field = (name: string) => String(data.get(name) ?? "");
     const common = { handle: field("handle"), display_name: field("display_name") };
     const unit = field("preferred_unit");
-    if (!creating && unit !== "kg" && unit !== "lb") return { state: "invalid" };
-    const updated = creating ? await client.register(common, key) : await client.edit({
-      ...common, bio: field("bio"), timezone: field("timezone"), preferred_unit: unit === "lb" ? "lb" : "kg",
-    });
+    let updated: ProfileResult;
+    if (creating) {
+      updated = await client.register(common, key);
+    } else {
+      if (!original || !data.has("bio") || (unit !== "kg" && unit !== "lb")) return { state: "invalid" };
+      updated = await client.edit(profileChanges(original, {
+        ...common, bio: field("bio"), timezone: field("timezone"), preferred_unit: unit,
+      }));
+    }
     if (updated.state === "ready") revalidatePath("/perfil");
     return updated;
   }
@@ -44,7 +50,7 @@ export default async function ProfilePage() {
     </div>
     {result.state === "ready" || creating
       ? <ProfileForm key={result.state === "ready" ? result.profile.id : "new"}
-          initial={result.state === "ready" ? result.profile : null} save={save}/>
+          initial={original} save={save}/>
       : <section className="card">
           <p role="alert">{result.state === "unverified"
             ? "Confirme seu e-mail pelo link recebido. Depois, saia da conta e entre novamente."

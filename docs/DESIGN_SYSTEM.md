@@ -13,6 +13,7 @@ Interface original em português brasileiro. Tema escuro inicial para execução
 | focus | #91C7FF | Contorno de foco |
 | warning | #FFD280 | Pendência |
 | danger | #FF9C98 | Erro e descarte |
+| border | #758795 | Limites dos campos e botões secundários. Contraste mínimo de 3 para 1 com fundo e superfície. |
 
 ## Componentes
 - Botão primário único por contexto. Alvos de toque de pelo menos 48×48 unidades lógicas. Descarte em menu separado com confirmação. Foco de teclado visível de 2 px.

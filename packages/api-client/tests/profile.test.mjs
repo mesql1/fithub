@@ -1,6 +1,26 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { profileClient } from "../src/index.ts";
+import { profileClient, profileChanges } from "../src/index.ts";
+
+test("stale forms only patch fields edited on this device", async () => {
+  const original = { handle: "ana", display_name: "Ana", bio: "", timezone: "UTC", preferred_unit: "kg" };
+  let stored = { ...original, id: "test", bio: "Updated elsewhere" };
+  const sent = [];
+  const api = profileClient(origin, "test", async request => {
+    if (request.method === "GET") return Response.json(stored);
+    const body = await request.json();
+    sent.push(body);
+    stored = { ...stored, ...body };
+    return Response.json(stored);
+  });
+  const result = await api.edit(profileChanges(original, { ...original, preferred_unit: "lb", id: "ignored" }));
+  assert.deepEqual(sent, [{ preferred_unit: "lb" }]);
+  assert.equal(result.profile.bio, "Updated elsewhere");
+  assert.deepEqual(profileChanges(result.profile, { ...result.profile, bio: "" }), { bio: "" });
+  assert.deepEqual(profileChanges(result.profile, result.profile), {});
+  assert.deepEqual(await api.edit({}), result);
+  assert.equal(sent.length, 1);
+});
 
 const origin = "http://127.0.0.1:8000";
 const key = "ab27bd53-1fa4-4a45-b7f3-ead4b31d06ad";
@@ -48,6 +68,7 @@ test("only PROFILE_NOT_FOUND enables registration and only on reads", async () =
     const api = profileClient(origin, "test", async () => Response.json({ code }, { status }));
     assert.equal((await api.read()).state, state);
     assert.notEqual((await api.edit({})).state, "missing");
+    assert.notEqual((await api.edit({ bio: "" })).state, "missing");
     assert.equal(await api.logout(), false);
   }
 });
