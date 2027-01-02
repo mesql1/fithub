@@ -112,3 +112,7 @@ Com apenas o perfil como destino privado, usamos CSS e StyleSheet e adiamos uma 
 Web e Android enviam apenas os campos alterados e seus valores anteriores. A API compara esses valores durante a transação que já bloqueia o perfil. Uma revisão única por perfil também recusaria gravações independentes em campos distintos. A comparação por campo permite essas gravações sem migração e detecta divergências atuais, mas não detecta uma sequência que retorna ao valor original. O controle de revisão de rascunhos da T04 permanece independente. A opção de omitir os valores anteriores mantém compatibilidade com as provas T02.
 
 Biome no workspace de clientes reúne lint e formatação em uma dependência de desenvolvimento. A CI valida os dois comandos com a versão fixada e o mesmo escopo local. Ruff e mypy permanecem no backend.
+
+### T03.1 · Documentação de segurança após a auditoria de 8cad54e
+
+O titular solicitou implementar os documentos recomendados na auditoria. A [política pública](../SECURITY.md) orienta relatos e o [guia de desenvolvimento](SECURITY.md) distingue evidências de controles propostos. A revisão antes da T04 organiza o acompanhamento dessas propostas. Exigir PRs mudaria o fluxo de push direto previsto no AGENTS.md e segue em avaliação. A entrega documental preserva as autorizações vigentes.

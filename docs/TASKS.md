@@ -5,6 +5,7 @@
 - [x] T01 · Base local. Sem dependências. Criar backend FastAPI, GET /health, teste Pytest, configuração e README para Windows. Exportar OpenAPI e validar schema. CI inicial de lint e testes. Aceite em checkout limpo com HTTP 200 e {"status":"ok"}.
 - [x] T02 · Identidade, após T01. RF-001–005. Testar adapter gerenciado, recuperação, expiração, logout e revogação. Mapear identidade interna no Postgres via Alembic. Isolar simulação local. Evidência AT-01 no perfil. Validar integração Auth0 do ADR-007.
 - [x] T03 · Clientes, após T02. Criar workspace, Next.js e Expo, cliente TS gerado, autenticação, perfil, tokens visuais. Testar rotas privadas e retorno após login. RNF-009/010/014. [Evidências e limites](AUDIT_T03.md).
+- [~] T03.1 · Segurança do desenvolvimento, após T03. [Documentação e controles](SECURITY.md). Concluir a revisão das configurações, registrar evidências ou decisões sobre pendências e validar o canal privado.
 - [ ] T04 · Catálogo e editor, após T03. RF-007–014. Templates, exercícios, draft e arquivo. Persistir ordem e revisão. Verificar edição concorrente e restauração privada.
 - [ ] T05 · Mídia e snapshots, após T04. RF-015,040,041,044. Upload privado, vínculos, versões sequenciais e snapshot de execução. AT-01/12. Cobrir conteúdo inválido e leitura indevida.
 - [ ] T06 · Execução online, após T05. RF-016–022,028–030. Sessão única, controles de série, tempo, conclusão parcial, descarte e recibos. AT-02/03/10.
@@ -401,3 +402,9 @@
 - Perfil autenticado no Brave a 200% legível por rolagem vertical, com foco de teclado visível em Salvar alterações. Zoom restaurado para 100%. TalkBack no Android 15 anunciou a unidade selecionada e o botão de salvar. Leitor desligado e perfil preservado.
 - Atualizados TASKS e [AUDIT_T03](AUDIT_T03.md). Sem alteração de código ou arquitetura. Evidência automatizada anterior em `26e2101` com quatro fluxos de CI aprovados. Nesta rodada, testes manuais e revisão do diff.
 - Em T12, revisar voz pt-BR, anúncios automáticos e matriz de compatibilidade. iOS nativo segue sem validação. Próxima tarefa é planejar T04 pelo catálogo de exercícios e pelas regras de acesso de RF-007–014.
+
+### T03.1 · Entrega documental após 8cad54e
+
+- Criados [relato público de segurança](../SECURITY.md), [guia de controles](SECURITY.md), [modelo de ameaças](THREAT_MODEL.md), [lista de verificação](SECURITY_CHECKLIST.md) e [resposta a incidentes](INCIDENT_RESPONSE.md).
+- Escopo documental. Conferidas 73 referências locais nos nove arquivos, matriz de acesso e diff. Sem mudança em código, workflows ou permissões.
+- Próxima ação recomendada antes da T04: confirmar o canal de relato privado e revisar com o titular as proteções da main, segredos, dependências e permissões de agentes. Registrar evidências conforme o guia de controles.

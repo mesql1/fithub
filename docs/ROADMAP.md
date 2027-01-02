@@ -10,5 +10,7 @@ Cada marco termina com demonstração e evidência. Ordem por dependência técn
 | R3 Compartilhamento | T09–10 | Publicar, descobrir, copiar e revogar acesso com duas contas |
 | R4 Candidato público | T11–12 | Moderação, dados pessoais, testes de regressão e operação verificados |
 
+Entre T03 e T04, a [T03.1](TASKS.md) reúne a documentação de segurança e a revisão dos controles do repositório. Acompanhar separadamente as [pendências técnicas](SECURITY.md).
+
 MVP pessoal disponível para teste interno em R2. Medir perda de dados e capacidade de concluir a primeira sessão. Em R3 observar cópias e compartilhamentos. Em R4 validar as hipóteses de PRODUCT com voluntários, sem enviar telemetria privada indevida. Revisar distribuição, orçamento, suporte e identidade antes de publicar.
 Após validação priorizar por feedback RF-101–107, incluindo comentários, comparação e propostas de alteração. RF-108–109 ficam para pesquisa posterior. Não criar infraestrutura de IA antecipadamente.
